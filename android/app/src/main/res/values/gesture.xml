@@ -1,0 +1,5 @@
+<resources>
+    <string name="daily_description">仅在启动日常后核对前台应用，识别游戏与 QQ 登录画面并模拟点按。授权或身份不明时暂停。异常诊断保存在手机本地。</string>
+    <string name="gesture_name">枫岛活动助手 · 点按连星</string>
+    <string name="gesture_description">仅在助手启动且开启点按连星时，响应你在星座棋盘内的轻点，模拟按住并滑过当前提示的一条路线。每次都需要你点击，不读取窗口内容。</string>
+</resources>
