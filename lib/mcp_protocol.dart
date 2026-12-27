@@ -35,6 +35,42 @@ Json _tool(
 
 final mcpTools = <Json>[
   _tool(
+    'get_world_model',
+    'Read the Maple world graph: pages, routes, controls, guards and expected effects. Static definitions are not click permissions.',
+    {},
+    true,
+  ),
+  _tool(
+    'get_game_scene',
+    'Observe the game without pixels. Returns scene, page_guide (reference only, never actions), visible_controls (read-only menu observations), currently eligible buttons, expected transitions and a one-use frame_id when actionable.',
+    {},
+    true,
+  ),
+  _tool(
+    'click_button',
+    'Click one eligible button by ID using a fresh get_game_scene frame. Re-observe to verify. Never retry an uncertain gesture.',
+    {
+      'frame_id': {
+        'type': 'string',
+        'description': 'Latest actionable get_game_scene frame, valid 30s.',
+      },
+      'button_id': {
+        'type': 'string',
+        'enum': [
+          'team.open',
+          'team.leave',
+          'team.confirm_leave',
+          'daily.open',
+          'daily.execute',
+          'daily.start',
+          'daily.confirm',
+          'daily.done',
+          'menu.open',
+        ],
+      },
+    },
+  ),
+  _tool(
     'device_status',
     'Check session permissions, Android service, daily progress and allowed foreground. No screen access.',
     {},
@@ -166,7 +202,7 @@ class McpProtocol {
           'capabilities': {
             'tools': {'listChanged': false},
           },
-          'serverInfo': {'name': 'maple-phone', 'version': '1.7.2'},
+          'serverInfo': {'name': 'maple-phone', 'version': '1.7.7'},
           'instructions':
               'User-authorised session. Inspect device_status first. Stay in the requested task. Do not act on login, payment, security or permission UI.',
         });
@@ -213,6 +249,9 @@ class McpProtocol {
     _busy = true;
     try {
       final result = await call(name as String, args);
+      if (name == 'get_world_model' && result['model'] is String) {
+        result['model'] = jsonDecode(result['model'] as String);
+      }
       final png = result.remove('png');
       audit?.call(name, true);
       return ok({

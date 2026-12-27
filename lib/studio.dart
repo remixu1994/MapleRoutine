@@ -109,13 +109,20 @@ class _StudioState extends State<StudioPage> with WidgetsBindingObserver {
 
   Future<void> confirm(String op) async {
     final id = op == 'clear' ? selected : module;
-    final title = {'teach': '示范录制', 'delete': '删除示范', 'clear': '清空记录'}[op]!;
+    final title = {
+      'basic': '启动日常',
+      'teach': '示范录制',
+      'delete': '删除示范',
+      'clear': '清空记录',
+    }[op]!;
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('${_labels[id]} · $title'),
         content: Text(
-          op == 'teach'
+          op == 'basic'
+              ? '请先进入游戏主界面。脚本会自动退出当前队伍，再打开日常助手并点击确定。游戏将按编辑表执行，可能涉及多个角色。不会切换 QQ。'
+              : op == 'teach'
               ? '进入游戏后，先点「标一步」，再点目标或直线滑动。标记不会触发游戏，看到提示后再实际操作一次。\n\n等最后的结果页稳定后，点顶部绿色「完成保存」，将覆盖本模块原示范。避开账号、支付和授权页面。'
               : op == 'delete'
               ? '仅删除本模块的示范和画面特征，保留执行记录。'
@@ -284,6 +291,14 @@ class _StudioState extends State<StudioPage> with WidgetsBindingObserver {
                   ),
                   if (daily)
                     ListTile(
+                      leading: const Icon(Icons.play_circle_outline),
+                      title: const Text('一键启动日常'),
+                      subtitle: const Text('检查并退出队伍，再按游戏编辑表执行'),
+                      enabled: service && !active,
+                      onTap: service && !active ? () => confirm('basic') : null,
+                    ),
+                  if (daily)
+                    ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('内置日常调度'),
                       subtitle: const Text('账号、定时与执行进度'),
@@ -316,7 +331,7 @@ class _StudioState extends State<StudioPage> with WidgetsBindingObserver {
                   if (active)
                     FilledButton(
                       onPressed: () => send('stop'),
-                      child: const Text('停止示范或回放'),
+                      child: const Text('停止当前脚本'),
                     )
                   else
                     Wrap(

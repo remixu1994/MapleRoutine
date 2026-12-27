@@ -58,7 +58,20 @@ void main() {
     }
 
     expect(find.text('内置日常调度'), findsOneWidget);
+    await tap('一键启动日常');
+    expect(find.textContaining('自动退出当前队伍'), findsOneWidget);
+    await tap('取消');
+    expect(calls.any((m) => m['op'] == 'basic'), isFalse);
+    await tap('一键启动日常');
+    await tap('启动日常');
+    expect(
+      calls.any((m) => m['op'] == 'basic' && m['module'] == 'daily'),
+      isTrue,
+    );
+    await tester.drag(find.byType(ListView).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
     await tap('公会任务');
+    expect(find.text('一键启动日常'), findsNothing);
     expect(find.text('公会任务 · 1 步示范'), findsOneWidget);
     expect(find.text('内置日常调度'), findsNothing);
     await tap('预览录制栏');

@@ -35,6 +35,11 @@ internal class ScriptStudio(private val service:DailyService){
     private var data=JSONArray()
     private var arrived=false
     private var started=0L
+    private var flow=BasicDaily()
+    private val vision by lazy {
+        service.assets.open("flutter_assets/assets/daily/basic.json").bufferedReader().use{ BasicVision(it.readText()) }
+    }
+    private var candidate:BasicDaily.Tap?=null
     private var busy=false
     var mode=""
         private set
@@ -48,7 +53,7 @@ internal class ScriptStudio(private val service:DailyService){
     fun destroy(){stop("服务已关闭");hide();worker.shutdown()}
     fun stop(reason:String="",error:Boolean=false){
         val was=active
-        val source=if(mode=="teach")"demo" else "replay"
+        val source=when(mode){"teach"->"demo";"basic"->"local";else->"replay"}
         epoch++;busy=false;mode=""
         main.removeCallbacksAndMessages(null)
         remove(mark);mark=null;remove(guide);guide=null;hide()
@@ -160,10 +165,11 @@ internal class ScriptStudio(private val service:DailyService){
     fun onWindow(){
         if(previewing && foreground()!=service.packageName)hide()
         if(!active && foreground() !in setOf(GAME,service.packageName))hide()
-        if(active && arrived && !game())stop("已离开游戏，示范或回放已停止",true)
+        if(active && arrived && !game())stop("已离开游戏，脚本已停止",true)
     }
     fun start(module:String,action:String){
-        require(module in setOf(DAILY,GUILD) && action in setOf("teach","play"))
+        require((module in setOf(DAILY,GUILD) && action in setOf("teach","play")) ||
+            (module==DAILY && action=="basic"))
         check(Build.VERSION.SDK_INT>=34){"示范和回放需要 Android 14+"}
         check(!active && !service.live && !HintService.running){"请先停止其他任务"}
         check(!service.getSystemService(KeyguardManager::class.java).isKeyguardLocked){"请先解锁"}
@@ -171,16 +177,21 @@ internal class ScriptStudio(private val service:DailyService){
         val steps=if(action=="play")log.steps(module) else JSONArray()
         if(action=="play")check(steps.length()>0){"请先录制步骤"}
         hide()
+        flow=BasicDaily();candidate=null
         id=module;index=0;mode=action;data=steps;arrived=false;busy=false;started=SystemClock.elapsedRealtime()
         val gen=++epoch
         log.begin(id)
         log.message("等待游戏进入前台")
-        log.event(id,if(action=="teach")"开始示范" else "开始分步回放",source=if(action=="teach")"demo" else "replay",show=false)
+        if(action=="basic")log.event(id,"准备启动日常",show=false)
+        else log.event(id,if(action=="teach")"开始示范" else "开始分步回放",source=if(action=="teach")"demo" else "replay",show=false)
         if(!game())try{service.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}catch(e:Exception){stop("无法打开游戏",true);throw e}
         fun checkGame(){
             if(gen!=epoch)return
             if(game()){
-                if(!arrived){arrived=true;controls()}
+                if(!arrived){arrived=true;started=SystemClock.elapsedRealtime();controls()}
+                if(mode=="basic" && SystemClock.elapsedRealtime()-started>=30000){
+                    stop(flow.stage.prompt+"超时，请核对游戏页面",true);return
+                }
             }else if(arrived || SystemClock.elapsedRealtime()-started>20000){
                 stop("游戏不在前台，已停止",true);return
             }
@@ -193,6 +204,12 @@ internal class ScriptStudio(private val service:DailyService){
     }
     private fun render(note:String,warning:Boolean){
         if(!active || !game())return
+        if(mode=="basic"){
+            if(warning)return stop(note,true)
+            strip(flow.stage.prompt,false,"停止" to {stop("已停止日常启动")})
+            if(active)inspect(null,false)
+            return
+        }
         if(mode=="teach"){
             teachBar(note.ifEmpty{"● ${moduleTitles[id]} · 已录 ${data.length()} 步"},warning)
         }else if(index==data.length()){
@@ -274,12 +291,12 @@ internal class ScriptStudio(private val service:DailyService){
         controls(message,true)
     }
     @android.annotation.TargetApi(34)
-    private fun inspect(step:JSONObject,teaching:Boolean,finalFrame:Boolean=false){
+    private fun inspect(input:JSONObject?,teaching:Boolean,finalFrame:Boolean=false){
         if(busy || !game())return
         val gen=epoch
         val window=service.rootInActiveWindow?.windowId?:return issue("无法读取游戏窗口")
         busy=true
-        strip("正在核对画面…",false,"停止" to {stop("已停止")})
+        if(input!=null)strip("正在核对画面…",false,"停止" to {stop("已停止")})
         fun ok()=gen==epoch && game() && service.rootInActiveWindow?.windowId==window
         fun failure(){main.post{if(gen==epoch)issue("画面不可用，稍后重试")}}
         try{
@@ -292,8 +309,25 @@ internal class ScriptStudio(private val service:DailyService){
                             try{hw.copy(Bitmap.Config.ARGB_8888,false)!!}finally{hw.recycle()}
                         }
                         val w=bitmap.width;val h=bitmap.height
-                        val screen=try{Screen.read(bitmap)}finally{bitmap.recycle()}
-                        val scene=DailyStore(service).pack().identify(screen,false).id
+                        val layout=GameLayout(w,h)
+                        val (screen,scene)=try{
+                            val pack=DailyStore(service).pack()
+                            if(input==null && layout.supported)vision.read(bitmap,layout,pack)
+                            else Screen.read(bitmap).let{it to pack.identify(it,false).id}
+                        }finally{bitmap.recycle()}
+                        if(input==null){
+                            main.post {
+                                if(gen!=epoch)return@post
+                                val bounds=wm.maximumWindowMetrics.bounds
+                                if(!ok() || w!=bounds.width() || h!=bounds.height() || !layout.supported){
+                                    stop("需要全屏横屏，短边至少 720 像素",true);return@post
+                                }
+                                runCatching { basicFrame(screen,scene,w,h) }
+                                    .onFailure { stop("日常识别或点击失败",true) }
+                            }
+                            return
+                        }
+                        val step=input
                         val x=step.getInt("x");val y=step.getInt("y")
                         val local=screen.signature((x-72).coerceIn(0,1776),(y-48).coerceIn(0,768),144,96,12,8)
                         val center=screen.signature(380,120,1160,620,18,12)
@@ -337,7 +371,25 @@ internal class ScriptStudio(private val service:DailyService){
             })
         }catch(_:Exception){failure()}
     }
-    private fun dispatch(step:JSONObject,w:Int,h:Int){
+    private fun basicFrame(screen:Screen,scene:String,w:Int,h:Int){
+        val tap=vision.next(flow,screen,scene)
+        if(tap==null || candidate!=tap){
+            candidate=tap
+            busy=false
+            val gen=epoch
+            main.postDelayed({if(gen==epoch)inspect(null,false)},450)
+            return
+        }
+        val layout=GameLayout(w,h)
+        val anchor=if(tap.next in setOf(BasicDaily.Stage.SOLO,BasicDaily.Stage.SENT))GameLayout.Anchor.CENTER else GameLayout.Anchor.LEFT
+        val x=layout.x(anchor,tap.x)
+        if(x !in 1 until w || layout.y(tap.y) !in 1 until h)return stop("按钮位置越界",true)
+        // Dispatch and journal both use normalized 1920 x 864 coordinates.
+        val step=JSONObject().put("scene",scene).put("label",tap.label)
+            .put("x",(x*1920f/w).roundToInt()).put("y",tap.y)
+        dispatch(step,w,h,tap)
+    }
+    private fun dispatch(step:JSONObject,w:Int,h:Int,tap:BasicDaily.Tap?=null){
         if(!game() || !active || service.live || HintService.running)return stop("前台或任务状态变化",true)
         val gen=epoch
         val path=Path().apply{
@@ -350,6 +402,16 @@ internal class ScriptStudio(private val service:DailyService){
         val accepted=service.dispatchGesture(gesture,object:AccessibilityService.GestureResultCallback(){
             override fun onCompleted(g:GestureDescription?){
                 if(gen!=epoch)return
+                if(tap!=null){
+                    flow.sent(tap);candidate=null;started=SystemClock.elapsedRealtime()
+                    log.event(id,tap.label,"sent",step.getString("scene"),details=publicStep(step),show=false)
+                    if(flow.stage==BasicDaily.Stage.SENT){
+                        stop("已发送日常开始确认，请查看游戏进度");return
+                    }
+                    strip(tap.label+" · "+flow.stage.prompt,false,"停止" to {stop("已停止日常启动")})
+                    main.postDelayed({if(gen==epoch){busy=false;controls()}},850)
+                    return
+                }
                 index++
                 log.event(id,"第 $index 步手势已发送","sent",step.getString("scene"),
                     elapsed=SystemClock.elapsedRealtime()-startedAt,source="replay",details=publicStep(step),show=false)

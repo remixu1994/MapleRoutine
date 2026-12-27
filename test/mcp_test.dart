@@ -15,6 +15,34 @@ Json tool(String name, [Json args = const {}]) =>
     rpc('tools/call', {'name': name, 'arguments': args});
 
 void main() {
+  test(
+    'world model is structured and named gestures use a closed schema',
+    () async {
+      final calls = <String>[];
+      final api = McpProtocol((name, args) async {
+        calls.add(name);
+        return name == 'get_world_model'
+            ? {'model': '{"version":1}'}
+            : {'performed': true};
+      }, control: true);
+      final data = (await api.dispatch(
+        tool('get_world_model'),
+      ))!['result']['content'][0]['text'];
+      expect(jsonDecode(data)['model']['version'], 1);
+      for (final id in ['account.exit', 'settings.open', 'unknown']) {
+        expect(
+          (await api.dispatch(
+            tool('click_button', {'frame_id': 'x', 'button_id': id}),
+          ))!['error']['code'],
+          -32602,
+        );
+      }
+      await api.dispatch(
+        tool('click_button', {'button_id': 'team.open', 'frame_id': 'x'}),
+      );
+      expect(calls, ['get_world_model', 'click_button']);
+    },
+  );
   test('history is read-only and restricted to known modules', () async {
     final requests = <Json>[];
     final api = McpProtocol((name, args) async {
@@ -79,6 +107,8 @@ void main() {
     final list =
         (await api.dispatch(rpc('tools/list')))!['result']['tools'] as List;
     expect(list.map((t) => t['name']), [
+      'get_world_model',
+      'get_game_scene',
       'device_status',
       'screenshot',
       'get_ui_tree',
@@ -88,6 +118,7 @@ void main() {
       'tap',
       'run_skill',
       'stop_skill',
+      'click_button',
       'shell',
       'open_app',
     ]) {

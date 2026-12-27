@@ -46,11 +46,11 @@ class MainActivity : FlutterActivity() {
                                 journal.module=id
                                 journal.message("")
                             }
-                            "teach","play"->{
+                            "teach","play","basic"->{
                                 check(hasWindowFocus()){"请在手机前台启动"}
                                 checkNotNull(studio){"请先开启日常调度服务"}.start(id,op)
                             }
-                            "stop"->studio?.stop("已停止示范或回放")
+                            "stop"->studio?.stop("已停止脚本")
                             "clear"->journal.clear(id)
                             "delete"->{
                                 check(studio?.active!=true)

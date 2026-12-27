@@ -19,6 +19,7 @@ class _Link extends ChangeNotifier {
   }
   PhoneEndpoint? server;
   bool control = false;
+  bool previewEnabled = false;
   String url = '', audit = '', token = '', ca = '';
   bool get active => server != null;
   Future<void> close() async {
@@ -26,6 +27,7 @@ class _Link extends ChangeNotifier {
     server = null;
     token = ca = url = audit = '';
     control = false;
+    previewEnabled = false;
     notifyListeners();
     await old?.stop();
   }
@@ -110,7 +112,7 @@ class _Link extends ChangeNotifier {
     }
   }
 
-  Future<void> start(String ip, bool allow) async {
+  Future<void> start(String ip, bool allow, bool preview) async {
     final pair = (await _native.invokeMapMethod<String, String>('identity', {
       'ip': ip,
     }))!;
@@ -127,6 +129,7 @@ class _Link extends ChangeNotifier {
     final id = await _native.invokeMethod<int>('start', {
       'ip': ip,
       'control': allow,
+      'preview': preview,
     });
     try {
       final protocol = McpProtocol(
@@ -150,6 +153,7 @@ class _Link extends ChangeNotifier {
       token = key;
       ca = authority;
       control = allow;
+      previewEnabled = preview;
       notifyListeners();
     } catch (_) {
       await socket.stop();
@@ -205,7 +209,7 @@ class McpPage extends StatefulWidget {
 
 class _McpPageState extends State<McpPage> with WidgetsBindingObserver {
   Json info = {};
-  bool allow = true, busy = false;
+  bool allow = true, busy = false, preview = false;
   String issue = '';
   String diagnostics = '';
   String report = '';
@@ -392,6 +396,31 @@ class _McpPageState extends State<McpPage> with WidgetsBindingObserver {
                                 ? null
                                 : (v) => setState(() => allow = v),
                           ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('未识别画面只读预览'),
+                          subtitle: const Text(
+                            '仅本次连接。允许 Hermes 查看游戏中未识别的加载页和弹窗，不能据此点击。遮挡可能遗漏个人信息，请避开敏感页面。',
+                          ),
+                          value: on ? _link.previewEnabled : preview,
+                          onChanged: busy
+                              ? null
+                              : (v) {
+                                  if (!on) {
+                                    setState(() => preview = v);
+                                    return;
+                                  }
+                                  run(() async {
+                                    final enabled = await _native
+                                        .invokeMethod<bool>('preview', {
+                                          'enabled': v,
+                                        });
+                                    if (_link.active) {
+                                      _link.previewEnabled = enabled == true;
+                                    }
+                                  });
+                                },
+                        ),
                         if (on && _link.url.isNotEmpty)
                           Text(
                             _link.audit.isEmpty
@@ -407,7 +436,9 @@ class _McpPageState extends State<McpPage> with WidgetsBindingObserver {
                                     await _native.invokeMethod('stop');
                                     await _link.close();
                                   } else {
-                                    await _link.start(ip, allow);
+                                    final selected = preview;
+                                    setState(() => preview = false);
+                                    await _link.start(ip, allow, selected);
                                   }
                                 }),
                           child: Text(
@@ -451,7 +482,7 @@ class _McpPageState extends State<McpPage> with WidgetsBindingObserver {
                 if ((info['sdk'] ?? 34) < 34)
                   const Text('窗口截图和手势需 Android 14 或更高版本。'),
                 const Text(
-                  '连接不限时，息屏、Wi-Fi 地址变化或关闭助手会断开。只读模式可读取示范步骤、执行记录、练习页和已识别的游戏画面。内容可能交给 Hermes 配置的模型处理，遮挡不保证覆盖所有昵称。',
+                  '连接后可回桌面。开启日常调度无障碍服务后可从后台启动游戏。息屏暂停操作，解锁后恢复。Wi-Fi 地址变化或关闭助手会断开。只读模式可读取示范步骤、执行记录、练习页和已识别的游戏画面。内容可能交给 Hermes 配置的模型处理，遮挡不保证覆盖所有昵称。',
                 ),
                 const Divider(height: 30),
                 if (on && _link.url.isNotEmpty) ...[

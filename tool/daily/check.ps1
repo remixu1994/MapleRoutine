@@ -7,7 +7,7 @@ try {
   New-Item -ItemType Directory -Force build | Out-Null
   $cp="$libs/kotlin-stdlib-2.2.0.jar"
   $src='android/app/src/main/kotlin/cn/maple/maple_event_helper'
-  & $java -cp "$libs/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -cp $cp -d build/daily-test.jar "$src/daily/Flow.kt" "$src/daily/ScriptChecks.kt" "$src/mcp/CaptureWindow.kt" tool/daily/FlowCheck.kt
+  & $java -cp "$libs/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -cp $cp -d build/daily-test.jar "$src/daily/Flow.kt" "$src/daily/BasicDaily.kt" "$src/daily/GameLayout.kt" "$src/daily/ScriptChecks.kt" "$src/mcp/WorldGate.kt" "$src/mcp/CaptureWindow.kt" tool/daily/FlowCheck.kt
   if ($LASTEXITCODE) {throw 'Compilation failed'}
   & $java -cp "$cp;build/daily-test.jar" FlowCheckKt
   if ($LASTEXITCODE) {throw 'Flow checks failed'}

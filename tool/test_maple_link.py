@@ -24,7 +24,7 @@ class TestLink(unittest.TestCase):
     def test_disconnect_recovery(self):
         self.link.post = Mock(side_effect=TimeoutError())
         self.link.probe()
-        self.assertEqual(len(self.link.listing()),14)
+        self.assertEqual(len(self.link.listing()),17)
         self.assertIn('get_execution_history', [t['name'] for t in self.link.listing()])
         self.assertIn('[disconnected]',self.link.listing()[0]['description'])
         self.assertIn('[DISCONNECTED]', str(self.link.call({'name':'tap'})))

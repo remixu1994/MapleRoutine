@@ -16,6 +16,8 @@ class LinkService:Service(){
         private var expires=0L
         var address=""
             private set
+        var preview=false
+            private set
         var control=false
             private set
         private var lastPing=0L
@@ -41,21 +43,33 @@ class LinkService:Service(){
             },45000L)
         }
         fun remaining()=maxOf(0L,expires-SystemClock.elapsedRealtime())
-        fun start(ctx:Context,ip:String,allow:Boolean) {
+        fun start(ctx:Context,ip:String,allow:Boolean,allowPreview:Boolean) {
             check(!enabled && wifi(ctx)==ip){"请连接家庭 Wi-Fi 后重试"}
             check(ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()){"请先允许助手显示通知"}
             session++
             address=ip
             control=allow
+            preview=allowPreview
             expires=0
             lastPing=0L;missed=false
             ctx.getSystemService(NotificationManager::class.java).cancel(id+1)
             try{ctx.startForegroundService(Intent(ctx,LinkService::class.java))}
             catch(e:Exception){close();throw e}
         }
+        var captureEpoch=0L
+            private set
+        fun invalidateCaptures(){
+            captureEpoch++
+            PhoneActions.invalidate()
+        }
+        fun updatePreview(value:Boolean){
+            check(enabled && !testing)
+            preview=value
+            invalidateCaptures()
+        }
         fun close(){
             session++
-            expires=0;address="";control=false
+            expires=0;address="";control=false;preview=false
             PhoneActions.invalidate()
             instance?.stopSelf()
             bridge?.invokeMethod("closed",null)
@@ -71,7 +85,11 @@ class LinkService:Service(){
         getSystemService(NotificationManager::class.java).notify(id+1,notice)
     }
     private val screen=object:BroadcastReceiver(){
-        override fun onReceive(context:Context,intent:Intent){ close() }
+        override fun onReceive(context:Context,intent:Intent){
+            // Suspend input and invalidate all outstanding captures across sleep.
+            invalidateCaptures()
+            if(testing)close()
+        }
     }
     private val guard=object:Runnable{
         override fun run(){
@@ -106,7 +124,7 @@ class LinkService:Service(){
         val n=Notification.Builder(this,channel)
             .setSmallIcon(android.R.drawable.ic_menu_share)
             .setContentTitle(if(control)"MCP · 已允许远程操作" else "MCP · 只读连接")
-            .setContentText("仅 Wi-Fi · 不限时 · 息屏断开")
+            .setContentText("仅 Wi-Fi · 后台连接 · 息屏暂停操作")
             .setOngoing(true).setContentIntent(open).setDeleteIntent(quit)
             .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?,"立即断开",quit).build()).build()
         startForeground(id,n)

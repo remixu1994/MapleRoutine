@@ -1,0 +1,3048 @@
+{
+  "profile": "landscape-height-anchored",
+  "reference": [
+    1920,
+    864
+  ],
+  "pages": {
+    "home": "角色主界面",
+    "team": "组队面板待核对",
+    "grouped": "已组队",
+    "solo": "未组队",
+    "shortcut": "日常快捷栏",
+    "daily": "日常设置面板",
+    "start_multi": "编辑表启动确认",
+    "start_single": "单项启动确认",
+    "progress": "日常执行中",
+    "commission": "委托",
+    "completed": "日常全部完成",
+    "menu": "右侧菜单",
+    "settings": "环境设置",
+    "exit_confirm": "退出确认",
+    "login": "游戏登录",
+    "server": "选服",
+    "privacy": "协议",
+    "calendar": "活动日历",
+    "battle_report": "战斗报告",
+    "offer": "活动弹窗",
+    "unknown": "未知画面",
+    "unsupported": "尺寸不支持",
+    "protected": "受保护页面",
+    "team_create": "创建队伍选项",
+    "team_review": "队长接受组队已选中",
+    "team_exit": "退出队伍确认",
+    "guild": "公会主页",
+    "guild_tasks": "公会任务",
+    "guild_skills": "公会技能",
+    "guild_build": "公会建筑",
+    "guild_board": "公会布告栏",
+    "guild_achievements": "公会成就",
+    "union_settlement": "获得联盟币提示",
+    "daily_play": "日常玩法",
+    "growth": "成长",
+    "commission_board": "委托",
+    "book": "冒险之书",
+    "rank": "冒险星阶",
+    "skills": "技能",
+    "union": "联盟",
+    "matrix": "五阶矩阵",
+    "smith": "铁匠铺",
+    "gems": "宝石",
+    "pets": "宠物",
+    "bag": "背包",
+    "bag_expired": "口袋栏到期说明",
+    "bag_warning": "背包物品临期提示",
+    "menu_options": "菜单类别设置",
+    "panel_pack": "礼包",
+    "panel_exchange": "兑换所",
+    "panel_membership": "会员",
+    "panel_bond": "金兰",
+    "panel_community": "社交",
+    "panel_plaza": "社交广场介绍",
+    "panel_notice": "公告",
+    "panel_schedule": "日程管理",
+    "panel_guide": "向导",
+    "panel_library": "次元图书馆",
+    "panel_ranking": "排名",
+    "panel_training": "角色训练场 · 高效自动战斗结果",
+    "panel_achievements": "成就",
+    "panel_quest": "任务",
+    "panel_monsters": "怪物图鉴",
+    "panel_assistant": "日常助手",
+    "panel_craft": "制作",
+    "panel_emblem": "神秘徽章",
+    "panel_core": "灵核",
+    "panel_refine": "精髓",
+    "panel_android": "智能机器人",
+    "panel_engraving": "装备异面刻印",
+    "panel_house": "小屋",
+    "panel_forest": "迷雾森林修炼场",
+    "panel_heat": "热力增益",
+    "panel_decor": "装饰",
+    "panel_wardrobe": "衣橱",
+    "panel_relic": "圣物",
+    "panel_profile": "个人主页",
+    "panel_event": "活动",
+    "panel_shop": "商店",
+    "panel_trade": "交易所",
+    "panel_vault": "菜单内会员资格提示",
+    "panel_plaza_page": "社交广场列表"
+  },
+  "controls": [
+    {
+      "id": "team.open",
+      "title": "打开组队",
+      "from": [
+        "home",
+        "shortcut"
+      ],
+      "point": [
+        117,
+        324
+      ],
+      "to": [
+        "grouped",
+        "solo"
+      ],
+      "guard": "握手图标与右上菜单同时可见",
+      "anchor": "left",
+      "remote": true,
+      "evidence": "device"
+    },
+    {
+      "id": "team.leave",
+      "title": "退出当前队伍",
+      "from": [
+        "grouped"
+      ],
+      "point": [
+        190,
+        "leave_y"
+      ],
+      "to": [
+        "team_exit",
+        "solo"
+      ],
+      "guard": "组队页签选中，退队图标和文字同时匹配且位置唯一",
+      "anchor": "left",
+      "remote": true,
+      "evidence": "device"
+    },
+    {
+      "id": "daily.open",
+      "title": "切到日常助手",
+      "from": [
+        "solo"
+      ],
+      "point": [
+        117,
+        392
+      ],
+      "to": [
+        "shortcut",
+        "daily"
+      ],
+      "guard": "创建、自动加入、寻找队伍和日历图标同时可见",
+      "anchor": "left",
+      "remote": true,
+      "evidence": "device"
+    },
+    {
+      "id": "daily.execute",
+      "title": "执行每日任务与玩法",
+      "from": [
+        "shortcut"
+      ],
+      "point": [
+        320,
+        265
+      ],
+      "to": [
+        "start_multi",
+        "start_single"
+      ],
+      "guard": "已检查退队，匹配快捷栏文字和日历，避开计数器",
+      "anchor": "left",
+      "remote": true
+    },
+    {
+      "id": "daily.start",
+      "title": "从设置面板启动",
+      "from": [
+        "daily"
+      ],
+      "point": [
+        590,
+        776
+      ],
+      "to": [
+        "start_multi",
+        "start_single"
+      ],
+      "guard": "仅完整面板，核对标题和开始按钮",
+      "anchor": "center",
+      "remote": true
+    },
+    {
+      "id": "daily.confirm",
+      "title": "确认开始游戏内日常",
+      "from": [
+        "start_multi",
+        "start_single"
+      ],
+      "point": [
+        1138,
+        636
+      ],
+      "to": [
+        "progress",
+        "commission",
+        "completed",
+        "home"
+      ],
+      "guard": "本轮已请求执行，核对正文和双按钮。回到主界面不能证明完成",
+      "anchor": "center",
+      "remote": true
+    },
+    {
+      "id": "daily.done",
+      "title": "关闭日常完成提示",
+      "from": [
+        "completed"
+      ],
+      "point": [
+        960,
+        672
+      ],
+      "to": [
+        "home"
+      ],
+      "guard": "仅日常助手全部完成，排除每周任务和训练提示",
+      "anchor": "center",
+      "remote": true
+    },
+    {
+      "id": "menu.open",
+      "title": "全部菜单",
+      "from": [
+        "home",
+        "shortcut",
+        "grouped",
+        "solo"
+      ],
+      "point": [
+        1792,
+        46
+      ],
+      "to": [
+        "menu"
+      ],
+      "guard": "主界面右上角末位三横线，其他快捷按钮可自定义",
+      "anchor": "right",
+      "remote": true,
+      "evidence": "device"
+    },
+    {
+      "id": "settings.open",
+      "title": "打开环境设置",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1788,
+        797
+      ],
+      "to": [
+        "settings"
+      ],
+      "guard": "右侧菜单已展开，右下角齿轮",
+      "anchor": "right",
+      "remote": false,
+      "menu": {
+        "label": "环境设置",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      }
+    },
+    {
+      "id": "account.exit",
+      "title": "退出当前游戏账号",
+      "from": [
+        "settings"
+      ],
+      "point": [
+        864,
+        512
+      ],
+      "to": [
+        "exit_confirm"
+      ],
+      "guard": "仅多账号调度，已确认角色归属和日常完成",
+      "anchor": "center",
+      "remote": false
+    },
+    {
+      "id": "account.confirm",
+      "title": "确认退出",
+      "from": [
+        "exit_confirm"
+      ],
+      "point": [
+        1136,
+        672
+      ],
+      "to": [
+        "login",
+        "privacy"
+      ],
+      "guard": "仅多账号离开阶段，单独核对退出正文",
+      "anchor": "center",
+      "remote": false
+    },
+    {
+      "id": "team.confirm_leave",
+      "title": "确认退出队伍",
+      "from": [
+        "team_exit"
+      ],
+      "point": [
+        1138,
+        636
+      ],
+      "to": [
+        "solo"
+      ],
+      "anchor": "center",
+      "guard": "刚点击退出队伍并识别退队正文，确认允许退队后执行",
+      "remote": true,
+      "evidence": "device"
+    },
+    {
+      "id": "team.cancel_leave",
+      "title": "取消退队",
+      "from": [
+        "team_exit"
+      ],
+      "point": [
+        782,
+        636
+      ],
+      "to": [
+        "grouped"
+      ],
+      "anchor": "center",
+      "guard": "仅打开页面，不操作页内功能",
+      "remote": false,
+      "evidence": "visible_only"
+    },
+    {
+      "id": "team.create",
+      "title": "打开创建队伍选项",
+      "from": [
+        "solo"
+      ],
+      "point": [
+        256,
+        277
+      ],
+      "to": [
+        "team_create"
+      ],
+      "anchor": "left",
+      "guard": "仅打开页面，不操作页内功能",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "team.approval",
+      "title": "队长接受组队",
+      "from": [
+        "team_create"
+      ],
+      "point": [
+        331,
+        465
+      ],
+      "to": [
+        "team_review"
+      ],
+      "anchor": "center",
+      "guard": "仅在明确允许建队时选择，避免自动招募",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "team.create_confirm",
+      "title": "创建队伍",
+      "from": [
+        "team_review"
+      ],
+      "point": [
+        960,
+        768
+      ],
+      "to": [
+        "grouped"
+      ],
+      "anchor": "center",
+      "guard": "需明确授权；仅实测队长接受组队模式",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "team.auto_join",
+      "title": "自动加入",
+      "from": [
+        "solo"
+      ],
+      "point": [
+        256,
+        357
+      ],
+      "to": [
+        "grouped"
+      ],
+      "anchor": "left",
+      "guard": "可能直接加入队伍，禁止用作浏览入口",
+      "remote": false,
+      "evidence": "visible_only"
+    },
+    {
+      "id": "team.find",
+      "title": "寻找队伍",
+      "from": [
+        "solo"
+      ],
+      "point": [
+        256,
+        438
+      ],
+      "to": [
+        "unknown"
+      ],
+      "anchor": "left",
+      "guard": "未核实是否会开始匹配",
+      "remote": false,
+      "evidence": "visible_only"
+    },
+    {
+      "id": "guild.tasks",
+      "title": "公会任务",
+      "from": [
+        "guild",
+        "guild_achievements",
+        "guild_build",
+        "guild_skills",
+        "guild_board"
+      ],
+      "point": [
+        285,
+        589
+      ],
+      "to": [
+        "guild_tasks"
+      ],
+      "anchor": "center",
+      "guard": "仅识别公会左侧导航，不执行任务、不填写留言",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "guild.achievements",
+      "title": "公会成就",
+      "from": [
+        "guild",
+        "guild_tasks",
+        "guild_build",
+        "guild_skills",
+        "guild_board"
+      ],
+      "point": [
+        285,
+        697
+      ],
+      "to": [
+        "guild_achievements"
+      ],
+      "anchor": "center",
+      "guard": "仅识别公会左侧导航，不执行任务、不填写留言",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "guild.build",
+      "title": "公会建筑",
+      "from": [
+        "guild",
+        "guild_tasks",
+        "guild_achievements",
+        "guild_skills",
+        "guild_board"
+      ],
+      "point": [
+        285,
+        481
+      ],
+      "to": [
+        "guild_build"
+      ],
+      "anchor": "center",
+      "guard": "仅识别公会左侧导航，不执行任务、不填写留言",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "guild.skills",
+      "title": "公会技能",
+      "from": [
+        "guild",
+        "guild_tasks",
+        "guild_achievements",
+        "guild_build",
+        "guild_board"
+      ],
+      "point": [
+        285,
+        373
+      ],
+      "to": [
+        "guild_skills"
+      ],
+      "anchor": "center",
+      "guard": "仅识别公会左侧导航，不执行任务、不填写留言",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "guild.board",
+      "title": "公会布告栏",
+      "from": [
+        "guild",
+        "guild_tasks",
+        "guild_achievements",
+        "guild_build",
+        "guild_skills"
+      ],
+      "point": [
+        285,
+        805
+      ],
+      "to": [
+        "guild_board"
+      ],
+      "anchor": "center",
+      "guard": "仅识别公会左侧导航，不执行任务、不填写留言",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "guild.close",
+      "title": "关闭公会",
+      "from": [
+        "guild",
+        "guild_tasks",
+        "guild_achievements",
+        "guild_build",
+        "guild_skills",
+        "guild_board"
+      ],
+      "point": [
+        1684,
+        49
+      ],
+      "to": [
+        "menu"
+      ],
+      "anchor": "center",
+      "guard": "公会页面右上角关闭按钮，已实测从布告栏返回菜单",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "menu.daily_play",
+      "title": "打开日常玩法",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1547,
+        181
+      ],
+      "to": [
+        "daily_play"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "日常玩法",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "日常玩法",
+        "purpose": "按玩法卡片查看副本、挑战及入场次数",
+        "landmarks": [
+          "日常进度",
+          "寻找队伍",
+          "梦之破碎者",
+          "精英副本",
+          "每日领主",
+          "星光塔",
+          "公会",
+          "力量战场",
+          "每周领主",
+          "淘金系统",
+          "永恒之塔",
+          "命运剧场"
+        ],
+        "caution": "卡片和「寻找队伍」可能进入下一流程。跑日常应找玩法组的「日常助手」",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.growth",
+      "title": "打开成长",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1339,
+        289
+      ],
+      "to": [
+        "growth"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "成长",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "成长",
+        "purpose": "查看任务进度和阶段奖励",
+        "landmarks": [
+          "自动战斗任务",
+          "每周任务",
+          "领主任务",
+          "找回奖励",
+          "获取额外奖励",
+          "任务完成通知",
+          "领取",
+          "立即前往",
+          "全部领取"
+        ],
+        "caution": "不要切换通知、领奖或前往任务",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.commission_board",
+      "title": "打开委托",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1478,
+        289
+      ],
+      "to": [
+        "commission_board"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "委托",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "委托",
+        "purpose": "查看可接委托与已接受的委托",
+        "landmarks": [
+          "左侧委托卡",
+          "右侧接受的委托",
+          "底部切换"
+        ],
+        "caution": "切换标有金币成本，不刷新、不接取",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.guild",
+      "title": "打开公会",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1756,
+        289
+      ],
+      "to": [
+        "guild"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "公会",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "公会主页",
+        "purpose": "查看公会信息、成员和玩法",
+        "landmarks": [
+          "公会成员信息",
+          "公会技能",
+          "公会建筑",
+          "公会任务",
+          "公会成就",
+          "公会布告栏"
+        ],
+        "caution": "冒险家公会的任务与成就可能不可用，技能与建筑可能无升级权限。不要发布消息或变更公会",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.book",
+      "title": "打开冒险之书",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1339,
+        504
+      ],
+      "to": [
+        "book"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "冒险之书",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "冒险之书",
+        "purpose": "按主题和章节查看主线进度",
+        "landmarks": [
+          "左侧主题",
+          "中间章节",
+          "右侧主线任务及奖励"
+        ],
+        "caution": "查看章节时避免触发任务或领奖",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.rank",
+      "title": "打开冒险星阶",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1478,
+        504
+      ],
+      "to": [
+        "rank"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "冒险星阶",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "冒险星阶",
+        "purpose": "查看冒险星阶和向导任务",
+        "landmarks": [
+          "顶部星阶",
+          "只显示未完成的任务",
+          "奖励",
+          "移动"
+        ],
+        "caution": "移动可能传送。此页与信息组「排名」不同",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.skills",
+      "title": "打开技能",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1339,
+        268
+      ],
+      "to": [
+        "skills"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "技能",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "guide": {
+        "verified": true,
+        "page": "技能",
+        "purpose": "查看职业技能、核心及装配情况",
+        "landmarks": [
+          "职业阶段",
+          "推荐技能",
+          "技能核心",
+          "强化核心",
+          "特殊核心",
+          "五阶矩阵",
+          "装备"
+        ],
+        "caution": "保持当前技能预设和装配",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.union",
+      "title": "打开联盟",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1478,
+        268
+      ],
+      "to": [
+        "union_settlement",
+        "union"
+      ],
+      "anchor": "right",
+      "guard": "打开就可能自动结算联盟币，须事先询问",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "联盟",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "guide": {
+        "verified": true,
+        "page": "联盟",
+        "purpose": "查看联盟等级、战斗力和加成",
+        "landmarks": [
+          "战斗地图",
+          "讨伐战",
+          "限时副本",
+          "限时能力值",
+          "联盟等级和效果",
+          "升级"
+        ],
+        "caution": "打开就可能自动结算联盟币。先识别 union_settlement，未获授权不要确认",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.matrix",
+      "title": "打开五阶矩阵",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1618,
+        268
+      ],
+      "to": [
+        "matrix"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "五阶矩阵",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "guide": {
+        "verified": true,
+        "page": "五阶矩阵",
+        "purpose": "查看核心槽位和点数",
+        "landmarks": [
+          "强化",
+          "分解",
+          "制作",
+          "初始化点数",
+          "强化栏位",
+          "技能"
+        ],
+        "caution": "不修改槽位、分解或使用点数",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.smith",
+      "title": "打开铁匠铺",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1339,
+        397
+      ],
+      "to": [
+        "smith"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "铁匠铺",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "请选择菜单",
+        "purpose": "选择装备加工功能",
+        "landmarks": [
+          "升级",
+          "星之力强化",
+          "突破",
+          "超越",
+          "传授",
+          "解除过热",
+          "潜能",
+          "铭文强化",
+          "炼金术",
+          "饰品合成",
+          "卷轴加工"
+        ],
+        "caution": "紫色横条浮层，使用横条右端的 ×。不加工装备",
+        "back": "紫色横条右端 ×，不要按菜单本身的 ×"
+      }
+    },
+    {
+      "id": "menu.gems",
+      "title": "打开宝石",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1478,
+        397
+      ],
+      "to": [
+        "gems"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "宝石",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "宝石",
+        "purpose": "查看宝石槽、材料及成长进度",
+        "landmarks": [
+          "宝石分解",
+          "副属性加工",
+          "宝石觉醒",
+          "觉醒升级",
+          "批量成长",
+          "宝石成长"
+        ],
+        "caution": "分解、加工、成长会改变物品",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.pets",
+      "title": "打开宠物",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1618,
+        397
+      ],
+      "to": [
+        "pets"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "宠物",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "宠物",
+        "purpose": "查看宠物栏位、等级和解锁条件",
+        "landmarks": [
+          "管理宠物",
+          "宠物成长",
+          "宠物探险",
+          "前往宠物小镇",
+          "为宠物加油",
+          "升级"
+        ],
+        "caution": "不派遣、不升级、不前往小镇",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.bag",
+      "title": "打开背包",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1649,
+        36
+      ],
+      "to": [
+        "bag_expired",
+        "bag"
+      ],
+      "anchor": "right",
+      "guard": "核对菜单当前排列及文字，仅查看，不领取或修改",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "背包",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      }
+    },
+    {
+      "id": "menu.profile",
+      "title": "打开个人主页",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1339,
+        181
+      ],
+      "to": [
+        "panel_profile"
+      ],
+      "anchor": "right",
+      "guard": "不点编辑、邀请或互动，不保存角色资料",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "个人主页",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "个人主页",
+        "purpose": "查看角色属性和当前装备",
+        "landmarks": [
+          "道具信息",
+          "外观信息",
+          "宠物信息",
+          "智能机器人信息",
+          "详细信息",
+          "邀请",
+          "社交"
+        ],
+        "caution": "不点编辑、邀请或互动，不保存角色资料",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.event",
+      "title": "打开活动",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1754,
+        181
+      ],
+      "to": [
+        "panel_event"
+      ],
+      "anchor": "right",
+      "guard": "活动内容和顺序随时间变化，避免购买、报名或领取",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "活动",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "活动",
+        "purpose": "查看当前限时活动和奖励进度",
+        "landmarks": [
+          "活动标题",
+          "日历图标",
+          "左侧活动列表",
+          "右侧活动详情"
+        ],
+        "caution": "活动内容和顺序随时间变化，避免购买、报名或领取",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.shop",
+      "title": "打开商店",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1618,
+        289
+      ],
+      "to": [
+        "panel_shop"
+      ],
+      "anchor": "right",
+      "guard": "与礼包和交易所不同，不点商品、赠送或购买",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "商店",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "商店",
+        "purpose": "查看商品、价格和货币分类",
+        "landmarks": [
+          "玩法货币商店",
+          "赠送",
+          "金币商店",
+          "枫币商店",
+          "玩法",
+          "前往商城",
+          "前往外观商店"
+        ],
+        "caution": "与礼包和交易所不同，不点商品、赠送或购买",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.trade",
+      "title": "打开交易所",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1756,
+        397
+      ],
+      "to": [
+        "panel_trade"
+      ],
+      "anchor": "right",
+      "guard": "默认购买页只读，禁止下单、出售或修改收藏",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "交易所",
+        "sample": "top",
+        "scrollable": true,
+        "sample_section": "收藏"
+      },
+      "guide": {
+        "verified": true,
+        "page": "交易所",
+        "purpose": "查看上架商品分类与价格",
+        "landmarks": [
+          "购买",
+          "出售",
+          "收藏",
+          "交易明细",
+          "武器",
+          "防具",
+          "消耗品",
+          "时装",
+          "比较对象"
+        ],
+        "caution": "默认购买页只读，禁止下单、出售或修改收藏",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "bag.cancel_expired",
+      "title": "取消口袋栏到期提示",
+      "from": [
+        "bag_expired"
+      ],
+      "point": [
+        782,
+        636
+      ],
+      "to": [
+        "bag"
+      ],
+      "anchor": "center",
+      "guard": "只点蓝色取消，不前往商店",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "union.ack",
+      "title": "关闭自动结算提示",
+      "from": [
+        "union_settlement"
+      ],
+      "point": [
+        1036,
+        636
+      ],
+      "to": [
+        "union"
+      ],
+      "anchor": "center",
+      "guard": "已有结算提示且用户明确授权时关闭",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "smith.close",
+      "title": "关闭铁匠铺选择菜单",
+      "from": [
+        "smith"
+      ],
+      "point": [
+        1630,
+        150
+      ],
+      "to": [
+        "menu"
+      ],
+      "anchor": "center",
+      "guard": "紫色标题栏，关闭按钮位于弹层内侧",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "panel.close",
+      "title": "关闭当前面板",
+      "from": [
+        "daily_play",
+        "growth",
+        "commission_board",
+        "book",
+        "rank",
+        "union",
+        "matrix",
+        "gems",
+        "pets",
+        "skills"
+      ],
+      "point": [
+        1684,
+        49
+      ],
+      "to": [
+        "menu"
+      ],
+      "anchor": "center",
+      "guard": "只在右上关闭图标可见且无弹窗时返回",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "bag.close",
+      "title": "关闭背包",
+      "from": [
+        "bag"
+      ],
+      "point": [
+        1684,
+        49
+      ],
+      "to": [
+        "bag_warning",
+        "menu"
+      ],
+      "anchor": "center",
+      "guard": "注意可能出现临期提醒",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "bag.dismiss",
+      "title": "关闭物品临期提示",
+      "from": [
+        "bag_warning"
+      ],
+      "point": [
+        782,
+        636
+      ],
+      "to": [
+        "menu"
+      ],
+      "anchor": "center",
+      "guard": "不改提醒设置，不查看或使用物品",
+      "remote": false,
+      "evidence": "device"
+    },
+    {
+      "id": "menu.close",
+      "title": "收起菜单",
+      "from": [
+        "menu"
+      ],
+      "point": [
+        1788,
+        36
+      ],
+      "to": [
+        "home",
+        "solo",
+        "shortcut",
+        "grouped"
+      ],
+      "anchor": "right",
+      "guard": "菜单顶栏的关闭图标",
+      "remote": false,
+      "evidence": "device",
+      "menu": {
+        "label": "关闭",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      }
+    },
+    {
+      "id": "menu.gift",
+      "title": "礼物",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "礼物",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1300,
+        36
+      ]
+    },
+    {
+      "id": "menu.diamond_bag",
+      "title": "钻石袋",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "钻石袋",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1370,
+        36
+      ]
+    },
+    {
+      "id": "menu.hanger",
+      "title": "衣架",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "衣架",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1440,
+        36
+      ]
+    },
+    {
+      "id": "menu.cart",
+      "title": "购物车",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "购物车",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1509,
+        36
+      ]
+    },
+    {
+      "id": "menu.mail",
+      "title": "信封",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "信封",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1579,
+        36
+      ]
+    },
+    {
+      "id": "menu.bell",
+      "title": "铃铛",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "铃铛",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "顶栏"
+      },
+      "point": [
+        1717,
+        36
+      ]
+    },
+    {
+      "id": "menu.vault",
+      "title": "检查会员仓库资格",
+      "to": [
+        "panel_vault"
+      ],
+      "anchor": "right",
+      "guard": "当前账号仅看到资格提示，未进入仓库。不要重试或购买会员",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "会员仓库",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "point": [
+        1756,
+        268
+      ],
+      "guide": {
+        "verified": true,
+        "page": "菜单内会员资格提示",
+        "purpose": "核对会员仓库使用条件",
+        "landmarks": [
+          "黄金会员",
+          "灰色会员仓库",
+          "黄金会员以上可以享受"
+        ],
+        "caution": "当前账号仅看到资格提示，未进入仓库。不要重试或购买会员",
+        "back": "提示自行消失，仍在菜单，不需要点 ×",
+        "access": "blocked"
+      }
+    },
+    {
+      "id": "menu.heat",
+      "title": "打开热力增益",
+      "to": [
+        "panel_heat"
+      ],
+      "anchor": "right",
+      "guard": "不消耗热力之石或金币升级",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "热力增益",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "point": [
+        1339,
+        376
+      ],
+      "guide": {
+        "verified": true,
+        "page": "热力增益",
+        "purpose": "查看增益等级、消耗及效果",
+        "landmarks": [
+          "效果持续时间",
+          "最大热力概率",
+          "所选的热力增益",
+          "目前等级",
+          "下一等级",
+          "升级"
+        ],
+        "caution": "不消耗热力之石或金币升级",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.decor",
+      "title": "打开装饰",
+      "to": [
+        "panel_decor"
+      ],
+      "anchor": "right",
+      "guard": "不点变更、不装备",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "装饰",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "point": [
+        1478,
+        376
+      ],
+      "guide": {
+        "verified": true,
+        "page": "装饰",
+        "purpose": "查看伤害皮肤与外观分类",
+        "landmarks": [
+          "表情",
+          "坐骑",
+          "椅子",
+          "魔方椅子",
+          "轮播称号",
+          "伤害皮肤自定义属性",
+          "伤害效果",
+          "变更"
+        ],
+        "caution": "不点变更、不装备",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.wardrobe",
+      "title": "打开衣橱",
+      "to": [
+        "panel_wardrobe"
+      ],
+      "anchor": "right",
+      "guard": "加载可能延迟，不重复点击，不分享、不保存搭配",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "衣橱",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "point": [
+        1618,
+        376
+      ],
+      "guide": {
+        "verified": true,
+        "page": "衣橱",
+        "purpose": "查看套装预览和收藏进度",
+        "landmarks": [
+          "时装",
+          "服装",
+          "饰品",
+          "装饰",
+          "美容",
+          "搜索",
+          "排名",
+          "收藏目录"
+        ],
+        "caution": "加载可能延迟，不重复点击，不分享、不保存搭配",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.relic",
+      "title": "打开圣物",
+      "to": [
+        "panel_relic"
+      ],
+      "anchor": "right",
+      "guard": "不点增加栏位、升级或连接圣物",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "圣物",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "角色"
+      },
+      "point": [
+        1756,
+        376
+      ],
+      "guide": {
+        "verified": true,
+        "page": "圣物",
+        "purpose": "查看圣物连接、属性和空槽",
+        "landmarks": [
+          "升级",
+          "超越",
+          "圣物任务",
+          "增加栏位",
+          "连接中",
+          "加号槽位"
+        ],
+        "caution": "不点增加栏位、升级或连接圣物",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.craft",
+      "title": "打开制作",
+      "to": [
+        "panel_craft"
+      ],
+      "anchor": "right",
+      "guard": "不要改变筛选、填充材料或提交制作",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "制作",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1339,
+        531
+      ],
+      "guide": {
+        "verified": true,
+        "page": "制作",
+        "purpose": "核对装备配方、制作材料与成功率",
+        "landmarks": [
+          "装备类别",
+          "可制作",
+          "可装备",
+          "材料栏",
+          "成功几率",
+          "数量",
+          "最大",
+          "制作"
+        ],
+        "caution": "不要改变筛选、填充材料或提交制作",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.emblem",
+      "title": "打开神秘徽章",
+      "to": [
+        "panel_emblem"
+      ],
+      "anchor": "right",
+      "guard": "锁图标表示当前样本未开放，不进行成长或催化",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "神秘徽章",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1478,
+        531
+      ],
+      "guide": {
+        "verified": true,
+        "page": "神秘徽章",
+        "purpose": "查看不同地区的徽章与神秘力量",
+        "landmarks": [
+          "成长",
+          "神秘催化剂",
+          "神秘力量",
+          "全属性",
+          "区域图标",
+          "右侧物品栏"
+        ],
+        "caution": "锁图标表示当前样本未开放，不进行成长或催化",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.core",
+      "title": "打开灵核",
+      "to": [
+        "panel_core"
+      ],
+      "anchor": "right",
+      "guard": "不选装备，不打孔、合成或分解",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "灵核",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1618,
+        531
+      ],
+      "guide": {
+        "verified": true,
+        "page": "灵核",
+        "purpose": "核对灵核操作类型和适用装备",
+        "landmarks": [
+          "装备灵核",
+          "灵核合成",
+          "灵核分解",
+          "碎片重铸",
+          "灵核技能",
+          "灵核图谱",
+          "灵核打孔"
+        ],
+        "caution": "不选装备，不打孔、合成或分解",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.refine",
+      "title": "打开精髓",
+      "to": [
+        "panel_refine"
+      ],
+      "anchor": "right",
+      "guard": "没有可选饰品时会显示提示，不前往获取",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "精髓",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1756,
+        531
+      ],
+      "guide": {
+        "verified": true,
+        "page": "精髓",
+        "purpose": "查看可用饰品和精髓处理方式",
+        "landmarks": [
+          "制作精髓",
+          "合成精髓",
+          "分解精髓",
+          "饰品栏"
+        ],
+        "caution": "没有可选饰品时会显示提示，不前往获取",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.android",
+      "title": "打开智能机器人",
+      "to": [
+        "panel_android"
+      ],
+      "anchor": "right",
+      "guard": "不要修改外观或打开礼物",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "智能机器人",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1339,
+        640
+      ],
+      "guide": {
+        "verified": true,
+        "page": "智能机器人",
+        "purpose": "查看机器人和外观装配",
+        "landmarks": [
+          "我的智能机器人",
+          "发型",
+          "脸型",
+          "人体模型",
+          "物品格",
+          "立即前往铁匠铺"
+        ],
+        "caution": "不要修改外观或打开礼物",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.engraving",
+      "title": "打开异面刻印",
+      "to": [
+        "panel_engraving"
+      ],
+      "anchor": "right",
+      "guard": "不调数量或强化",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "异面刻印",
+        "sample": "p1",
+        "scrollable": true,
+        "sample_section": "装备"
+      },
+      "point": [
+        1478,
+        640
+      ],
+      "guide": {
+        "verified": true,
+        "page": "装备异面刻印",
+        "purpose": "查看刻印等级、部位与属性",
+        "landmarks": [
+          "装备异面刻印等级总和",
+          "详细能力值",
+          "基本属性",
+          "异面潜能",
+          "强化"
+        ],
+        "caution": "不调数量或强化",
+        "back": "右上角 × 关闭刻印页，底部小提示的 × 只关闭提示"
+      }
+    },
+    {
+      "id": "menu.training",
+      "title": "打开角色训练场",
+      "to": [
+        "panel_training"
+      ],
+      "anchor": "right",
+      "guard": "有待领取奖励时先弹结果窗，背景的 × 不可用，不代领",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "角色训练场",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1339,
+        400
+      ],
+      "guide": {
+        "verified": true,
+        "page": "角色训练场 · 高效自动战斗结果",
+        "purpose": "查看训练结果和待领取物品",
+        "landmarks": [
+          "高效自动战斗结果",
+          "获得道具",
+          "获得核心宝石",
+          "稍后领取",
+          "领取奖励"
+        ],
+        "caution": "有待领取奖励时先弹结果窗，背景的 × 不可用，不代领",
+        "back": "本次经授权点左侧蓝色「稍后领取」后直接返回全部菜单，复查当前画面"
+      }
+    },
+    {
+      "id": "menu.achievements",
+      "title": "打开成就",
+      "to": [
+        "panel_achievements"
+      ],
+      "anchor": "right",
+      "guard": "不点立即前往、领取奖励或全部领取",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "成就",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1478,
+        400
+      ],
+      "guide": {
+        "verified": true,
+        "page": "成就",
+        "purpose": "查看成就等级与完成进度",
+        "landmarks": [
+          "综合",
+          "道具",
+          "养成",
+          "职业",
+          "冒险",
+          "战斗",
+          "社交",
+          "成就排名",
+          "即将完成成就",
+          "最近完成成就"
+        ],
+        "caution": "不点立即前往、领取奖励或全部领取",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.house",
+      "title": "打开小屋",
+      "to": [
+        "panel_house"
+      ],
+      "anchor": "right",
+      "guard": "不修改配置、不发送消息、不前往其他地图",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "小屋",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1618,
+        400
+      ],
+      "guide": {
+        "verified": true,
+        "page": "小屋",
+        "purpose": "查看小屋外观和管理功能",
+        "landmarks": [
+          "建造",
+          "配置",
+          "商店",
+          "社交",
+          "图鉴",
+          "访客",
+          "相机",
+          "聊天输入框"
+        ],
+        "caution": "不修改配置、不发送消息、不前往其他地图",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.quest",
+      "title": "打开任务",
+      "to": [
+        "panel_quest"
+      ],
+      "anchor": "right",
+      "guard": "自动进行会启动任务，铃铛可能修改追踪状态",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "任务",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1756,
+        400
+      ],
+      "guide": {
+        "verified": true,
+        "page": "任务",
+        "purpose": "查看当前任务和执行条件",
+        "landmarks": [
+          "玩法任务",
+          "每日任务",
+          "铃铛",
+          "设定",
+          "取消自动进行",
+          "自动进行"
+        ],
+        "caution": "自动进行会启动任务，铃铛可能修改追踪状态",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.monsters",
+      "title": "打开怪物图鉴",
+      "to": [
+        "panel_monsters"
+      ],
+      "anchor": "right",
+      "guard": "只查看收集状态，不领奖",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "怪物图鉴",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1339,
+        508
+      ],
+      "guide": {
+        "verified": true,
+        "page": "怪物图鉴",
+        "purpose": "按区域检查怪物收集进度",
+        "landmarks": [
+          "发现的区域",
+          "未发现区域",
+          "区域达成效果",
+          "完成度",
+          "收集中",
+          "领取全部奖励"
+        ],
+        "caution": "只查看收集状态，不领奖",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.forest",
+      "title": "打开迷雾森林修炼场",
+      "to": [
+        "panel_forest"
+      ],
+      "anchor": "right",
+      "guard": "右下角入场可能切换地图，停在说明页",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "迷雾森林修炼场",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1478,
+        508
+      ],
+      "guide": {
+        "verified": true,
+        "page": "迷雾森林修炼场",
+        "purpose": "查看模拟战斗的使用说明和分析入口",
+        "landmarks": [
+          "战斗环境设置",
+          "测量时间设置",
+          "战斗分析结果",
+          "入场"
+        ],
+        "caution": "右下角入场可能切换地图，停在说明页",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.assistant",
+      "title": "打开日常助手",
+      "to": [
+        "daily",
+        "panel_assistant"
+      ],
+      "anchor": "right",
+      "guard": "只检查现状，勿触碰勾选框。「开始」才是启动流程，可能涉及多个角色",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "日常助手",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "玩法"
+      },
+      "point": [
+        1618,
+        508
+      ],
+      "guide": {
+        "verified": true,
+        "page": "日常助手",
+        "purpose": "核对每日任务列表及领主快捷设置",
+        "landmarks": [
+          "每日任务及玩法",
+          "自动轮换",
+          "选择全部",
+          "自动领取任务奖励",
+          "公会签到",
+          "领主快捷设置",
+          "添加快捷设置",
+          "开始"
+        ],
+        "caution": "只检查现状，勿触碰勾选框。「开始」才是启动流程，可能涉及多个角色",
+        "back": "使用日常助手面板右上角 ×，避免点开始"
+      }
+    },
+    {
+      "id": "menu.pack",
+      "title": "打开礼包",
+      "to": [
+        "panel_pack"
+      ],
+      "anchor": "right",
+      "guard": "默认展示内容会变化，不点礼包、首充或购买",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "礼包",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "商店"
+      },
+      "point": [
+        1339,
+        663
+      ],
+      "guide": {
+        "verified": true,
+        "page": "礼包",
+        "purpose": "查看礼包分类和首充福利",
+        "landmarks": [
+          "版本限定活动",
+          "水晶",
+          "代金券",
+          "圣物",
+          "角色成长",
+          "制作材料支援",
+          "首充福利"
+        ],
+        "caution": "默认展示内容会变化，不点礼包、首充或购买",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.exchange",
+      "title": "打开兑换所",
+      "to": [
+        "panel_exchange"
+      ],
+      "anchor": "right",
+      "guard": "点击档位可能消费水晶，停在展示页",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "兑换所",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "商店"
+      },
+      "point": [
+        1478,
+        663
+      ],
+      "guide": {
+        "verified": true,
+        "page": "兑换所",
+        "purpose": "查看水晶与枫币的兑换档位",
+        "landmarks": [
+          "枫币兑换所",
+          "兑换金币",
+          "可兑换数量",
+          "额外奖励",
+          "兑换更多"
+        ],
+        "caution": "点击档位可能消费水晶，停在展示页",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.membership",
+      "title": "打开会员",
+      "to": [
+        "panel_membership"
+      ],
+      "anchor": "right",
+      "guard": "与会员仓库不同，不前往商店或领取",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "会员",
+        "sample": "p2",
+        "scrollable": true,
+        "sample_section": "商店"
+      },
+      "point": [
+        1618,
+        663
+      ],
+      "guide": {
+        "verified": true,
+        "page": "会员",
+        "purpose": "查看等级、积分规则和级别奖励",
+        "landmarks": [
+          "各级别奖励",
+          "级别现状",
+          "积分标准",
+          "查看各级别标准",
+          "立即前往",
+          "水晶商店"
+        ],
+        "caution": "与会员仓库不同，不前往商店或领取",
+        "back": "会员窄窗右上角 ×"
+      }
+    },
+    {
+      "id": "menu.bond",
+      "title": "打开金兰",
+      "to": [
+        "panel_bond"
+      ],
+      "anchor": "right",
+      "guard": "停在目录，不进入等候室或举办宴会",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "金兰",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "社区"
+      },
+      "point": [
+        1339,
+        436
+      ],
+      "guide": {
+        "verified": true,
+        "page": "金兰",
+        "purpose": "查看宴会及结缘条件",
+        "landmarks": [
+          "宴会目录",
+          "金兰管理",
+          "金兰帖子",
+          "秘密宴会",
+          "普通宴会",
+          "盛大宴会",
+          "入场人数",
+          "限制时间",
+          "举办费用",
+          "前往宴会等候室"
+        ],
+        "caution": "停在目录，不进入等候室或举办宴会",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.community",
+      "title": "打开社区",
+      "to": [
+        "panel_community"
+      ],
+      "anchor": "right",
+      "guard": "菜单叫社区，标题叫社交。不得发送、邀请、关注、屏蔽或记录好友资料",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "社区",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "社区"
+      },
+      "point": [
+        1478,
+        436
+      ],
+      "guide": {
+        "verified": true,
+        "page": "社交",
+        "purpose": "查看好友和社交关系",
+        "landmarks": [
+          "好友",
+          "公会",
+          "师徒",
+          "队伍",
+          "附近的人",
+          "群聊",
+          "待处理请求",
+          "推荐好友",
+          "屏蔽",
+          "QQ好友"
+        ],
+        "caution": "菜单叫社区，标题叫社交。不得发送、邀请、关注、屏蔽或记录好友资料",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.plaza",
+      "title": "打开社交广场",
+      "to": [
+        "panel_plaza",
+        "panel_plaza_page"
+      ],
+      "anchor": "right",
+      "guard": "不创建、不进入广场，不与社区的好友列表混淆",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "社交广场",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "社区"
+      },
+      "point": [
+        1618,
+        436
+      ],
+      "guide": {
+        "verified": true,
+        "page": "社交广场介绍或列表",
+        "purpose": "查看多人交流空间的介绍及入口",
+        "landmarks": [
+          "介绍图",
+          "广场名",
+          "主题",
+          "成员",
+          "快速入场",
+          "搜索主题",
+          "搜索广场",
+          "创建广场",
+          "进入广场"
+        ],
+        "caution": "不创建、不进入广场，不与社区的好友列表混淆",
+        "back": "有介绍时按「点击时关闭弹窗」关闭说明，复查前景后再找 ×"
+      }
+    },
+    {
+      "id": "menu.notice",
+      "title": "打开公告",
+      "to": [
+        "panel_notice"
+      ],
+      "anchor": "right",
+      "guard": "当前样本显示没有已发布的公告，不能据此推断其他时段也为空",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "公告",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "信息"
+      },
+      "point": [
+        1339,
+        591
+      ],
+      "guide": {
+        "verified": true,
+        "page": "公告",
+        "purpose": "查看已发布的游戏公告",
+        "landmarks": [
+          "中央小窗",
+          "公告标题",
+          "左侧目录",
+          "右侧正文或空状态"
+        ],
+        "caution": "当前样本显示没有已发布的公告，不能据此推断其他时段也为空",
+        "back": "点公告小窗右上角 ×，不要点后方菜单"
+      }
+    },
+    {
+      "id": "menu.schedule",
+      "title": "打开日程",
+      "to": [
+        "calendar",
+        "panel_schedule"
+      ],
+      "anchor": "right",
+      "guard": "保留勾选状态。使用纸质日历右上角棕色 ×",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "日程",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "信息"
+      },
+      "point": [
+        1478,
+        591
+      ],
+      "guide": {
+        "verified": true,
+        "page": "日程管理",
+        "purpose": "按日期核对活动时间",
+        "landmarks": [
+          "日程列表",
+          "玩法／公会",
+          "礼包／商店",
+          "日期列",
+          "日程勾选框"
+        ],
+        "caution": "保留勾选状态。使用纸质日历右上角棕色 ×",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.guide",
+      "title": "打开向导",
+      "to": [
+        "panel_guide"
+      ],
+      "anchor": "right",
+      "guard": "查看说明不等于挑战领主",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "向导",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "信息"
+      },
+      "point": [
+        1618,
+        591
+      ],
+      "guide": {
+        "verified": true,
+        "page": "向导",
+        "purpose": "查看玩法教程和领主资料",
+        "landmarks": [
+          "玩法向导",
+          "教程大全",
+          "每日领主向导",
+          "领主怪物",
+          "领主阶级",
+          "领主信息"
+        ],
+        "caution": "查看说明不等于挑战领主",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.library",
+      "title": "打开次元图书馆",
+      "to": [
+        "panel_library"
+      ],
+      "anchor": "right",
+      "guard": "两个书本是不同入口，不推断已达成或已领取",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "次元图书馆",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "信息"
+      },
+      "point": [
+        1756,
+        591
+      ],
+      "guide": {
+        "verified": true,
+        "page": "次元图书馆",
+        "purpose": "查看荣誉和个人历程",
+        "landmarks": [
+          "左侧荣誉殿堂",
+          "右侧我的足迹"
+        ],
+        "caution": "两个书本是不同入口，不推断已达成或已领取",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.ranking",
+      "title": "打开排名",
+      "to": [
+        "panel_ranking"
+      ],
+      "anchor": "right",
+      "guard": "不搜索或分享玩家信息。不要与冒险星阶混淆",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "排名",
+        "sample": "bottom",
+        "scrollable": true,
+        "sample_section": "信息"
+      },
+      "point": [
+        1339,
+        699
+      ],
+      "guide": {
+        "verified": true,
+        "page": "排名",
+        "purpose": "按类别查看排行榜和角色展示",
+        "landmarks": [
+          "战斗力",
+          "玩法",
+          "公会",
+          "活跃",
+          "社交",
+          "魅力",
+          "好友",
+          "公会筛选",
+          "名字搜索"
+        ],
+        "caution": "不搜索或分享玩家信息。不要与冒险星阶混淆",
+        "back": "核对页面右上角 ×，关闭后重新观察"
+      }
+    },
+    {
+      "id": "menu.list_gear",
+      "title": "设置菜单类别",
+      "to": [
+        "menu_options"
+      ],
+      "anchor": "right",
+      "guard": "展开全部菜单后左下角，区别于右下角环境设置",
+      "remote": false,
+      "evidence": "device",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "设置菜单类别",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      },
+      "point": [
+        1300,
+        797
+      ]
+    },
+    {
+      "id": "menu.help",
+      "title": "问号",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "问号",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      },
+      "point": [
+        1370,
+        797
+      ]
+    },
+    {
+      "id": "menu.npc",
+      "title": "人物图标",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "人物图标",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      },
+      "point": [
+        1440,
+        797
+      ]
+    },
+    {
+      "id": "menu.grid",
+      "title": "四方格",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "四方格",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      },
+      "point": [
+        1509,
+        797
+      ]
+    },
+    {
+      "id": "menu.crest",
+      "title": "环形徽章",
+      "to": [
+        "unknown"
+      ],
+      "anchor": "right",
+      "guard": "仅登记，功能及可用状态待验证",
+      "remote": false,
+      "evidence": "visible_only",
+      "from": [
+        "menu"
+      ],
+      "menu": {
+        "label": "环形徽章",
+        "sample": "top",
+        "scrollable": false,
+        "sample_section": "底栏"
+      },
+      "point": [
+        1717,
+        797
+      ]
+    },
+    {
+      "id": "menu.options.quick",
+      "title": "设定快速菜单",
+      "point": [
+        1382,
+        496
+      ],
+      "anchor": "right",
+      "remote": false,
+      "evidence": "visible_only",
+      "guard": "配置快捷入口，浏览时不修改",
+      "to": [
+        "unknown"
+      ],
+      "menu": {
+        "sample_section": "菜单类别设置",
+        "label": "设定快速菜单",
+        "sample": "options",
+        "scrollable": false
+      },
+      "from": [
+        "menu_options"
+      ]
+    },
+    {
+      "id": "menu.options.edit",
+      "title": "编辑菜单",
+      "point": [
+        1382,
+        572
+      ],
+      "anchor": "right",
+      "remote": false,
+      "evidence": "visible_only",
+      "guard": "编辑当前账号菜单，浏览时不修改",
+      "to": [
+        "unknown"
+      ],
+      "menu": {
+        "sample_section": "菜单类别设置",
+        "label": "编辑菜单",
+        "sample": "options",
+        "scrollable": false
+      },
+      "from": [
+        "menu_options"
+      ]
+    },
+    {
+      "id": "menu.options.reset",
+      "title": "恢复默认排列",
+      "point": [
+        1382,
+        640
+      ],
+      "anchor": "right",
+      "remote": false,
+      "evidence": "visible_only",
+      "guard": "会改变自定义排列，禁止在采集时执行",
+      "to": [
+        "unknown"
+      ],
+      "menu": {
+        "sample_section": "菜单类别设置",
+        "label": "恢复默认排列",
+        "sample": "options",
+        "scrollable": false
+      },
+      "from": [
+        "menu_options"
+      ]
+    },
+    {
+      "id": "menu.options.group",
+      "title": "菜单编组",
+      "point": [
+        1444,
+        706
+      ],
+      "anchor": "right",
+      "remote": false,
+      "evidence": "visible_only",
+      "guard": "默认关闭，开启后显示分组。已开启时不要重复切换",
+      "to": [
+        "unknown"
+      ],
+      "menu": {
+        "sample_section": "菜单类别设置",
+        "label": "菜单编组",
+        "sample": "options",
+        "scrollable": false
+      },
+      "from": [
+        "menu_options"
+      ]
+    }
+  ],
+  "version": 6,
+  "goals": {
+    "daily": {
+      "start": [
+        "home",
+        "grouped",
+        "solo",
+        "shortcut"
+      ],
+      "actions": [
+        "team.open",
+        "team.leave",
+        "team.confirm_leave",
+        "daily.open",
+        "daily.execute",
+        "daily.start",
+        "daily.confirm"
+      ],
+      "success": [
+        "completed"
+      ],
+      "running": [
+        "progress",
+        "commission"
+      ],
+      "note": "已发送启动手势不代表任务完成。仅在已组队时退队，快捷栏和设置面板是两个分支。"
+    },
+    "guild": {
+      "start": [
+        "menu",
+        "guild"
+      ],
+      "actions": [
+        "menu.guild",
+        "guild.tasks"
+      ],
+      "success": [
+        "guild_tasks"
+      ],
+      "note": "仅验证查看。冒险家公会样本中任务和成就不可用，建筑和技能不可升级。根据当前公会的实际提示判断，不把打开页面当作完成。"
+    }
+  },
+  "menu_policy": {
+    "order": [
+      "menu.gift",
+      "menu.diamond_bag",
+      "menu.hanger",
+      "menu.cart",
+      "menu.mail",
+      "menu.bag",
+      "menu.bell",
+      "menu.close",
+      "menu.profile",
+      "menu.daily_play",
+      "menu.event",
+      "menu.growth",
+      "menu.commission_board",
+      "menu.shop",
+      "menu.guild",
+      "menu.smith",
+      "menu.gems",
+      "menu.pets",
+      "menu.trade",
+      "menu.book",
+      "menu.rank",
+      "menu.skills",
+      "menu.union",
+      "menu.matrix",
+      "menu.vault",
+      "menu.heat",
+      "menu.decor",
+      "menu.wardrobe",
+      "menu.relic",
+      "menu.craft",
+      "menu.emblem",
+      "menu.core",
+      "menu.refine",
+      "menu.android",
+      "menu.engraving",
+      "menu.training",
+      "menu.achievements",
+      "menu.house",
+      "menu.quest",
+      "menu.monsters",
+      "menu.forest",
+      "menu.assistant",
+      "menu.pack",
+      "menu.exchange",
+      "menu.membership",
+      "menu.bond",
+      "menu.community",
+      "menu.plaza",
+      "menu.notice",
+      "menu.schedule",
+      "menu.guide",
+      "menu.library",
+      "menu.ranking",
+      "menu.list_gear",
+      "menu.help",
+      "menu.npc",
+      "menu.grid",
+      "menu.crest",
+      "settings.open",
+      "menu.options.quick",
+      "menu.options.edit",
+      "menu.options.reset",
+      "menu.options.group"
+    ],
+    "note": "主界面右上角末位三横线为全部菜单。快捷按钮和收藏由各账号自定义。分区、图标和 point 仅为采样记录。滚动或切换账号后重新观察 visible_controls，上下箭头仅作提示。遮挡时逐层核对并关闭最上层的 ×，返回主界面后再展开。 菜单编组默认关闭（用户说明），本次实机样本已开启。菜单类别设置位于左下角，开启编组后可按下表查看。不同账号的分区内容可能变化。",
+    "grouping_default": false,
+    "sample_groups": {
+      "收藏": [
+        "menu.profile",
+        "menu.daily_play",
+        "menu.event",
+        "menu.growth",
+        "menu.commission_board",
+        "menu.shop",
+        "menu.guild",
+        "menu.smith",
+        "menu.gems",
+        "menu.pets",
+        "menu.trade",
+        "menu.book",
+        "menu.rank"
+      ],
+      "角色": [
+        "menu.skills",
+        "menu.union",
+        "menu.matrix",
+        "menu.vault",
+        "menu.heat",
+        "menu.decor",
+        "menu.wardrobe",
+        "menu.relic"
+      ],
+      "装备": [
+        "menu.craft",
+        "menu.emblem",
+        "menu.core",
+        "menu.refine",
+        "menu.android",
+        "menu.engraving"
+      ],
+      "玩法": [
+        "menu.training",
+        "menu.achievements",
+        "menu.house",
+        "menu.quest",
+        "menu.monsters",
+        "menu.forest",
+        "menu.assistant"
+      ],
+      "商店": [
+        "menu.pack",
+        "menu.exchange",
+        "menu.membership"
+      ],
+      "社区": [
+        "menu.bond",
+        "menu.community",
+        "menu.plaza"
+      ],
+      "信息": [
+        "menu.notice",
+        "menu.schedule",
+        "menu.guide",
+        "menu.library",
+        "menu.ranking"
+      ]
+    }
+  }
+}

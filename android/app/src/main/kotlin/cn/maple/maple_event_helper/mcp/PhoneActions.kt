@@ -21,10 +21,15 @@ import kotlin.math.abs
 internal object PhoneActions {
     private val main=Handler(Looper.getMainLooper())
     private var owner:Activity?=null
-    private data class Frame(val id:String,val window:Window,val scene:Scene,val width:Int,val height:Int,val time:Long)
+    private data class Frame(val id:String,val window:Window,val scene:Scene,val width:Int,val height:Int,val time:Long,val view:WorldView?=null)
+    private var world:GameWorld?=null
+    private fun world(a:Activity)=world ?: GameWorld(a.applicationContext).also{world=it}
+    private var prior:Triple<Window,String,Long>?=null
+    private fun priorAction(w:Window)=prior?.takeIf{
+        it.first.copy(version=w.version)==w && SystemClock.elapsedRealtime()-it.third<60000
+    }?.second
     private var frame:Frame?=null
     private var nextShot=0L
-    private val safeScenes=setOf("home","daily","start_multi","start_single","completed","progress","menu","calendar","battle_report")
     fun invalidate(){frame=null}
     fun detach(a:Activity){
         if(owner!==a)return
@@ -60,8 +65,13 @@ internal object PhoneActions {
                     }
                     "start"->{
                         check(a.hasWindowFocus() && !locked(a)){"请在手机前台开启"}
-                        LinkService.start(a,ip,c.argument<Boolean>("control")==true)
+                        LinkService.start(a,ip,c.argument<Boolean>("control")==true,c.argument<Boolean>("preview")==true)
                         r.success(LinkService.session)
+                    }
+                    "preview"->{
+                        check(a.hasWindowFocus() && valid(a)){"请在手机 MCP 页操作"}
+                        LinkService.updatePreview(c.argument<Boolean>("enabled")==true)
+                        r.success(LinkService.preview)
                     }
                     "stop"->{LinkService.close();r.success(null)}
                     "copyToken"->{
@@ -84,7 +94,8 @@ internal object PhoneActions {
     }
     private fun locked(a:Activity)=a.getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
         !a.getSystemService(PowerManager::class.java).isInteractive
-    private fun valid(a:Activity)=owner===a && LinkService.enabled && !locked(a) &&
+    private fun valid(a:Activity)=connected(a) && !locked(a)
+    private fun connected(a:Activity)=owner===a && LinkService.enabled &&
         (if(LinkService.testing) a.hasWindowFocus() || PracticeActivity.focused else wifi(a)==LinkService.address)
     private fun scope(a:Activity,node:AccessibilityNodeInfo?)=when(node?.packageName?.toString()){
         GAME->"maple"
@@ -98,13 +109,13 @@ internal object PhoneActions {
         if(LinkService.testing && (app!="practice" || !PracticeActivity.focused))return null
         if(app!="maple" && app!="practice")return null
         val bounds=s.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-        return Window(LinkService.session,s.windowVersion,node.windowId,app,bounds.width(),bounds.height())
+        return Window(LinkService.session,s.windowVersion,node.windowId,app,bounds.width(),bounds.height(),LinkService.captureEpoch)
     }
-    private val titles=mapOf("open_app" to "打开应用","screenshot" to "观察画面","get_ui_tree" to "读取页面",
+    private val titles=mapOf("get_game_scene" to "识别游戏场景","click_button" to "按标识点击","open_app" to "打开应用","screenshot" to "观察画面","get_ui_tree" to "读取页面",
         "tap" to "点击","swipe" to "滑动","back" to "返回","home" to "回到桌面",
         "run_skill" to "启动日常","pause_skill" to "暂停日常","stop_skill" to "停止日常")
     private fun tracked(a:Activity,name:String,args:Map<String,Any>,worker:Executor,r:MethodChannel.Result){
-        val title=titles[name]
+        val title=titles[name]?.let{if(name=="click_button")it+" "+args["button_id"] else it}
         if(title==null || !valid(a) || LinkService.testing)return execute(a,name,args,worker,r)
         val log=ScriptJournal(a)
         val where=scope(a,DailyService.active?.rootInActiveWindow)
@@ -158,13 +169,25 @@ internal object PhoneActions {
         catch(e:Exception){tracked.error("blocked",if(e is IllegalStateException)e.message else "操作不可用",null)}
     }
     private fun execute(a:Activity,name:String,args:Map<String,Any>,worker:Executor,r:MethodChannel.Result){
-        check(valid(a)){"[DISCONNECTED] 会话已结束，请在手机重新开启 MCP，再调用 reconnect"}
+        check(connected(a)){"[DISCONNECTED] 会话已结束，请在手机重新开启 MCP，再调用 reconnect"}
+        if(locked(a)){
+            invalidate()
+            if(name=="device_status" && !LinkService.testing){
+                r.success(mapOf("foreground" to "locked","locked" to true,"control" to false,
+                    "accessibility" to (DailyService.active!=null),"background_launch" to false))
+                return
+            }
+            error("[LOCAL_BUSY] 手机处于锁屏或息屏状态，请解锁后重新观察")
+        }
         val s=DailyService.active
         val store=DailyStore(a)
         val foreground=scope(a,s?.rootInActiveWindow)
         if(LinkService.testing){
             check(name in setOf("device_status","get_ui_tree","screenshot","tap","swipe","back") ||
                 (name=="open_app" && args["app"]=="practice" && a.hasWindowFocus())){"Practice only"}
+        }
+        if(name=="get_world_model"){
+            r.success(mapOf("model" to world(a).catalogue()));return
         }
         if(name=="get_execution_history"){
             r.success(mapOf("report" to ScriptJournal(a).historyReport(args["module"] as String)))
@@ -174,13 +197,17 @@ internal object PhoneActions {
             r.success(mapOf("foreground" to foreground,"accessibility" to (s!=null),
                 "studio_mode" to s?.studio?.mode,"recording" to ScriptJournal(a).recording,
                 "module" to ScriptJournal(a).module,
-                "window_capture" to (Build.VERSION.SDK_INT>=34),"control" to LinkService.control,
+                "locked" to false,"helper_foreground" to a.hasWindowFocus(),
+                "background_launch" to (s!=null && LinkService.control && !LinkService.testing &&
+                    !s.studio.active && !HintService.running && store.status!="running"),
+                "helper_version" to "1.7.7","unknown_preview" to LinkService.preview,"window_capture" to (Build.VERSION.SDK_INT>=34),"control" to LinkService.control,
                 "seconds_left" to (if(LinkService.testing) LinkService.remaining()/1000 else null),
                 "unlimited" to !LinkService.testing,"daily" to store.status,"star" to HintService.running))
             return
         }
         check(s?.studio?.active!=true){"[LOCAL_BUSY] 手机正在示范或回放，请先在本机停止"}
         val observe=isObservation(name)
+        if(!observe && name!="click_button")prior=null
         check(observe || LinkService.control){"Read only"}
         if(name=="pause_skill" || name=="stop_skill"){
             invalidate()
@@ -189,19 +216,49 @@ internal object PhoneActions {
         }
         check(!HintService.running && store.status!="running"){"Local runner in control"}
         if(name=="open_app"){
-            check(a.hasWindowFocus() || foreground in setOf("practice","maple")){"Open Maple Helper on the phone first"}
+            val background=!a.hasWindowFocus()
+            if(background)check(s!=null){"[LOCAL_BUSY] 后台打开游戏需要启用日常调度无障碍服务"}
+            val app=args["app"]
+            if(app=="maple" && foreground=="maple"){
+                invalidate()
+                r.success(mapOf("requested" to app,"foreground" to true))
+                return
+            }
             invalidate()
             val intent=when(args["app"]){
                 "practice"->Intent(a,PracticeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 "maple"->a.packageManager.getLaunchIntentForPackage(GAME)?:error("Maple not installed")
                 else->error("App not allowed")
             }
-            a.startActivity(intent)
-            r.success(mapOf("requested" to args["app"]));return
+            if(background){
+                check(!LinkService.testing && s!=null && s===DailyService.active && valid(a))
+                s.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }else a.startActivity(intent)
+            if(LinkService.testing){
+                r.success(mapOf("requested" to app))
+                return
+            }
+            val session=LinkService.session
+            fun verify(left:Int){
+                if(!valid(a) || session!=LinkService.session){
+                    r.error("changed","[WINDOW_CHANGED] 启动后会话状态已变化，请重新检查设备",null)
+                    return
+                }
+                val inFront=scope(a,DailyService.active?.rootInActiveWindow)==app
+                if(!inFront && left>0){
+                    main.postDelayed({verify(left-1)},250)
+                }else{
+                    val result=mutableMapOf<String,Any>("requested" to app!!,"foreground" to inFront)
+                    if(!inFront)result["next"]="尚未确认进入前台，请先查 device_status，检查系统后台弹出界面权限，勿重复启动"
+                    r.success(result)
+                }
+            }
+            verify(12)
+            return
         }
         check(s!=null){"Enable daily accessibility service on phone"}
         if(name=="run_skill"){
-            check(args["skill"]=="daily" && store.status=="idle" && (foreground=="maple" || a.hasWindowFocus())){"Check daily runner on phone"}
+            check(args["skill"]=="daily" && store.status=="idle" && (foreground=="maple" || a.hasWindowFocus() || !LinkService.testing && foreground!="private")){"Check daily runner on phone"}
             invalidate();store.command("start")
             r.success(mapOf("daily" to store.status));return
         }
@@ -211,12 +268,14 @@ internal object PhoneActions {
         check(foreground!="private"){"[WINDOW_BLOCKED] 已连接，当前是助手设置页。请先打开练习页或游戏"}
         check(foreground=="practice" || foreground=="maple"){"[WINDOW_BLOCKED] 已连接，当前应用不在允许范围内。请返回练习页或游戏"}
         val w=window(a,s)?:error("[WINDOW_CHANGED] 窗口已切换，请重新观察")
+        val semantic=name=="get_game_scene" || name=="click_button"
+        if(semantic)check(w.app=="maple"){"[WINDOW_BLOCKED] 请先打开游戏"}
         val old=frame
         if(!observe){
             invalidate()
-            check(old!=null && args["frame_id"]==old.id && old.window==w && SystemClock.elapsedRealtime()-old.time<60000){"Refresh screenshot"}
+            check(old!=null && (old.view!=null)==semantic && args["frame_id"]==old.id && old.window==w && SystemClock.elapsedRealtime()-old.time<60000){"Refresh screenshot"}
         }
-        if(name=="screenshot")invalidate()
+        if(name=="screenshot" || name=="get_game_scene")invalidate()
         observeAndDispatch(a,s,name,args,worker,r,w,old,0)
     }
     private fun observeAndDispatch(a:Activity,s:DailyService,name:String,args:Map<String,Any>,
@@ -235,15 +294,52 @@ internal object PhoneActions {
         main.postDelayed({
             if(!stable())return@postDelayed
             nextShot=SystemClock.elapsedRealtime()+650
-            capture(a,s,w,worker,r){bitmap,scene->
+            capture(a,s,w,worker,r,name){bitmap,scene,view->
+                if(view!=null){
+                    main.post reply@{
+                        if(!stable())return@reply
+                        val model=world(a)
+                        val priorId=priorAction(w)
+                        if(name=="get_game_scene"){
+                            val info=model.describe(view,w.w,w.h,priorId,LinkService.control).toMutableMap()
+                            if(info["actionable"]==true){
+                                val f=Frame(UUID.randomUUID().toString(),w,scene,w.w,w.h,SystemClock.elapsedRealtime(),view)
+                                frame=f;info["frame_id"]=f.id
+                            }
+                            if(view.page in setOf("protected","unsupported","completed"))prior=null
+                            r.success(info)
+                        }else{
+                            val id=args["button_id"] as String
+                            val point=model.point(view,id,w.w,w.h,priorId)
+                            if(!LinkService.control || old==null || old.view!=view || point==null ||
+                                SystemClock.elapsedRealtime()-old.time>30000){
+                                r.error("blocked","[STALE_OR_BLOCKED] 请重新调用 get_game_scene 核对可用按钮",null)
+                                return@reply
+                            }
+                            prior=null
+                            val target=Scene(view.page,cn.maple.maple_event_helper.daily.Point((point.x*1920.0/w.w).toInt(),(point.y*864.0/w.h).toInt()))
+                            runCatching {
+                                gesture(s,"tap",mapOf("x" to point.x,"y" to point.y),old.copy(scene=target),r){ok->
+                                    if(ok)prior=Triple(w,id,SystemClock.elapsedRealtime())
+                                }
+                            }.onFailure{r.error("blocked","[BUTTON_BLOCKED] 位置校验未通过",null)}
+                        }
+                    }
+                    return@capture
+                }
                 when(name){
                     "screenshot"->{
-                        val f=Frame(UUID.randomUUID().toString(),w,scene,bitmap.width,bitmap.height,SystemClock.elapsedRealtime())
+                        val preview=w.app=="maple" && scene.id !in safeScenes
+                        val f=if(preview)null else Frame(UUID.randomUUID().toString(),w,scene,bitmap.width,bitmap.height,SystemClock.elapsedRealtime())
                         val data=ByteArrayOutputStream()
                         bitmap.compress(Bitmap.CompressFormat.PNG,100,data)
                         val png=data.toByteArray()
-                        val response=mutableMapOf<String,Any>("png" to png,"frame_id" to f.id,"width" to f.width,"height" to f.height,"scene" to scene.id)
-                        scene.tap?.let{response["target_x"]=it.x*f.width/1920;response["target_y"]=it.y*f.height/864}
+                        val response=mutableMapOf<String,Any>("png" to png,"width" to bitmap.width,"height" to bitmap.height,
+                            "scene" to scene.id,"preview_only" to preview)
+                        if(f!=null){
+                            response["frame_id"]=f.id
+                            scene.tap?.let{response["target_x"]=it.x*f.width/1920;response["target_y"]=it.y*f.height/864}
+                        }else response["next"]="仅供观察，不可操作。等待加载或请用户手动处理后重新截图。"
                         main.post{if(stable()){frame=f;r.success(response)}}
                     }
                     else->main.post{
@@ -253,6 +349,10 @@ internal object PhoneActions {
                                 val labels=mutableListOf<String>()
                                 if(w.app=="practice")labels(s.rootInActiveWindow,labels,0)
                                 val info=mutableMapOf<String,Any>("scene" to scene.id,"labels" to labels)
+                                if(w.app=="maple" && scene.id !in safeScenes){
+                                    invalidate()
+                                    info["preview_only"]=true
+                                }
                                 if(w.app=="practice")info.putAll(PracticeActivity.targets(w.w,w.h))
                                 r.success(info)
                             }else{
@@ -274,7 +374,7 @@ internal object PhoneActions {
         for(i in 0 until minOf(n.childCount,16))labels(n.getChild(i),out,depth+1)
     }
     @android.annotation.TargetApi(34)
-    private fun capture(a:Activity,s:DailyService,w:Window,worker:Executor,r:MethodChannel.Result,consume:(Bitmap,Scene)->Unit){
+    private fun capture(a:Activity,s:DailyService,w:Window,worker:Executor,r:MethodChannel.Result,name:String,consume:(Bitmap,Scene,WorldView?)->Unit){
         fun fail(message:String="[CAPTURE_FAILED] 手机已连接，但窗口暂时无法截图"){main.post{r.error("protected",message,null)}}
         try{
             s.takeScreenshotOfWindow(w.id,worker,object:AccessibilityService.TakeScreenshotCallback{
@@ -287,10 +387,20 @@ internal object PhoneActions {
                         }
                         try{
                             if(raw.width!=w.w || raw.height!=w.h)return fail("[WINDOW_SIZE] 请退出分屏或小窗后重试")
+                            if(name=="get_game_scene" || name=="click_button"){
+                                val view=world(a).observe(raw,DailyStore(a).pack())
+                                consume(raw,Scene(view.page),view)
+                                return
+                            }
                             val scene=if(w.app=="practice")Scene("practice") else{
                                 if(w.w.toDouble()/w.h !in 2.18..2.26)return fail("[SCREEN_RATIO] 当前识别包需要横屏 20:9")
                                 val detected=DailyStore(a).pack().identify(Screen.read(raw),false)
-                                if(detected.id !in safeScenes)return fail("[SCENE_BLOCKED] 手机已连接，当前游戏画面未识别或受保护，请手动回到已支持页面")
+                                when(sceneAccess(detected.id,name,LinkService.preview)){
+                                    SceneAccess.PRIVATE->return fail("[SCENE_BLOCKED] PRIVATE_SCENE · 助手限制此页面的远程查看，请在手机手动处理")
+                                    SceneAccess.DISABLED->return fail("[SCENE_BLOCKED] PREVIEW_DISABLED · 已截取游戏窗口，助手未开启预览。请在手机 MCP 页开启「未识别画面只读预览」，无需断开")
+                                    SceneAccess.NO_ACTION->return fail("[SCENE_BLOCKED] VIEW_ONLY · 画面仅供观察，请在手机手动处理")
+                                    else->Unit
+                                }
                                 val mask=Paint().apply{color=Color.BLACK}
                                 Canvas(raw).apply{
                                     drawRect(0f,0f,w.w*.355f,w.h*.255f,mask)
@@ -300,15 +410,15 @@ internal object PhoneActions {
                             }
                             val scale=minOf(1f,1280f/maxOf(w.w,w.h))
                             val small=Bitmap.createScaledBitmap(raw,(w.w*scale).toInt(),(w.h*scale).toInt(),true)
-                            try{consume(small,scene)}finally{if(small!==raw)small.recycle()}
+                            try{consume(small,scene,null)}finally{if(small!==raw)small.recycle()}
                         }finally{raw.recycle()}
                     }catch(_:Exception){fail()}
                 }
             })
         }catch(_:Exception){fail()}
     }
-    private fun gesture(s:DailyService,name:String,args:Map<String,Any>,f:Frame,r:MethodChannel.Result){
-        fun done(ok:Boolean){r.success(mapOf("performed" to ok,"observe_again" to true))}
+    private fun gesture(s:DailyService,name:String,args:Map<String,Any>,f:Frame,r:MethodChannel.Result,after:(Boolean)->Unit={}){
+        fun done(ok:Boolean){after(ok);r.success(mapOf("performed" to ok,"observe_again" to true))}
         if(name=="back"||name=="home"){
             done(s.performGlobalAction(if(name=="back")AccessibilityService.GLOBAL_ACTION_BACK else AccessibilityService.GLOBAL_ACTION_HOME));return
         }
