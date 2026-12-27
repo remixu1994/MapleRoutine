@@ -45,6 +45,22 @@ internal class ScriptStudio(private val service:DailyService){
         private set
     val active get()=mode.isNotEmpty()
     private val dismiss=Runnable{if(!active)hide()}
+    private var trial:TouchTrial?=null
+    var trialRows:List<Map<String,Any>> = emptyList()
+    private fun beginTrial(){
+        if(!game() || mode!="trial" || trial!=null)return
+        trialRows=emptyList()
+        strip("正在准备前帧 · 请稍候",false,"结束录制" to {stop("测试结束")})
+        val bar=banner as? LinearLayout ?: return
+        val label=bar.getChildAt(0) as TextView
+        val recorder=TouchTrial(service,worker,{ x,y ->
+            val xy=IntArray(2)
+            bar.getLocationOnScreen(xy)
+            x in xy[0] until xy[0]+bar.width && y in xy[1] until xy[1]+bar.height
+        },{ label.text=it },{ stop(it) })
+        trial=recorder
+        recorder.start()
+    }
     private val saveLabel="完成保存"
     private fun foreground()=service.rootInActiveWindow?.packageName?.toString().orEmpty()
     private fun game()=!service.getSystemService(KeyguardManager::class.java).isKeyguardLocked && foreground()==GAME
@@ -52,8 +68,14 @@ internal class ScriptStudio(private val service:DailyService){
     fun hide(){remove(banner);banner=null;previewing=false;main.removeCallbacks(dismiss)}
     fun destroy(){stop("服务已关闭");hide();worker.shutdown()}
     fun stop(reason:String="",error:Boolean=false){
+        trial?.let { recorder ->
+            trial=null
+            recorder.close()
+            trialRows=recorder.results()
+            Toast.makeText(service,"$reason · ${trialRows.size} 次触摸，回脚本中心查看",Toast.LENGTH_LONG).show()
+        }
         val was=active
-        val source=when(mode){"teach"->"demo";"basic"->"local";else->"replay"}
+        val source=when(mode){"trial","teach"->"demo";"basic"->"local";else->"replay"}
         epoch++;busy=false;mode=""
         main.removeCallbacksAndMessages(null)
         remove(mark);mark=null;remove(guide);guide=null;hide()
@@ -168,7 +190,7 @@ internal class ScriptStudio(private val service:DailyService){
         if(active && arrived && !game())stop("已离开游戏，脚本已停止",true)
     }
     fun start(module:String,action:String){
-        require((module in setOf(DAILY,GUILD) && action in setOf("teach","play")) ||
+        require((module in setOf(DAILY,GUILD) && action in setOf("teach","play","trial")) ||
             (module==DAILY && action=="basic"))
         check(Build.VERSION.SDK_INT>=34){"示范和回放需要 Android 14+"}
         check(!active && !service.live && !HintService.running){"请先停止其他任务"}
@@ -183,6 +205,7 @@ internal class ScriptStudio(private val service:DailyService){
         log.begin(id)
         log.message("等待游戏进入前台")
         if(action=="basic")log.event(id,"准备启动日常",show=false)
+        else if(action=="trial")log.event(id,"准备无标记测试",source="demo",show=false)
         else log.event(id,if(action=="teach")"开始示范" else "开始分步回放",source=if(action=="teach")"demo" else "replay",show=false)
         if(!game())try{service.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}catch(e:Exception){stop("无法打开游戏",true);throw e}
         fun checkGame(){
@@ -208,6 +231,11 @@ internal class ScriptStudio(private val service:DailyService){
             if(warning)return stop(note,true)
             strip(flow.stage.prompt,false,"停止" to {stop("已停止日常启动")})
             if(active)inspect(null,false)
+            return
+        }
+        if(mode=="trial"){
+            strip("限游戏主界面 · 临时开启触摸探索 · 最长90秒",false,
+                "开始录制" to {beginTrial()},"取消" to {stop("取消测试")})
             return
         }
         if(mode=="teach"){

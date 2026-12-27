@@ -4,7 +4,52 @@ MapleRoutine 是《冒险岛：枫之传说》的 Android 日常调度和脚本�
 
 项目使用 Flutter 和 Kotlin。Git 仓库根目录就是 Flutter 项目。应用内部分入口沿用「枫岛活动助手」名称，联调版包名为 `cn.maple.maple_event_helper.lab`。
 
+## 目标技术架构
+
+按目标架构，Hermes 等 Agent 负责理解目标和规划复杂任务，脚本编排语义动作，Android 在已知页面间寻路、执行操作并验证结果。详见[职责划分与公会签到脚本](docs/Agent与Android职责及脚本设计.md)。[架构说明](docs/手机助手与Hermes架构设计.md)列出了现有能力和后续设计。
+
+![MapleRoutine 目标技术架构](docs/images/architecture/technical-architecture.png)
+
+[查看原图 · MapleRoutine 目标技术架构](docs/images/architecture/technical-architecture.png)
+
+<details>
+<summary>展开世界模型、游戏系统与日常助手流程三张图</summary>
+
+![冒险岛世界模型的五个部分](docs/images/architecture/world-model.png)
+
+[查看原图 · 冒险岛世界模型的五个部分](docs/images/architecture/world-model.png)
+
+![角色、副本、装备、社交与资源系统](docs/images/architecture/game-systems.png)
+
+[查看原图 · 角色、副本、装备、社交与资源系统](docs/images/architecture/game-systems.png)
+
+![日常助手的组队检查、启动与完成路径](docs/images/architecture/daily-flow.png)
+
+[查看原图 · 日常助手的组队检查、启动与完成路径](docs/images/architecture/daily-flow.png)
+
+</details>
+
 ## 游戏世界模型与 Hermes
+
+[世界模型的六个核心对象](docs/世界模型核心对象.md) 用 Scene、Element、Action、Transition、Fact 和 Goal 描述游戏操作图。退队案例展示如何根据新画面验证分支并更新事实。
+
+[v6 世界模型演进方案](docs/v6世界模型演进方案.md) 介绍如何按领域拆分源文件、统一生成协议和文档，并为 Agent 提供按需查询。原生权限检查独立保留。
+
+[World Model Studio 世界模型编辑器](docs/世界模型编辑器.md) 计划作为 App 内的独立工作室，复用 ScriptStudio 的示范能力。首选[人机协作录制](docs/世界模型编辑器.md#人机协作录制)。玩家演示，Android 记录操作前后的画面，多模态 AI 生成模型草稿，用户审阅有疑问的变化。
+
+[下一阶段的开发顺序](docs/世界模型建设路线图.md#下一阶段的开发顺序) 从 Schema v7、场景与元素分离、事实管理和状态转换开始，随后建设录入、导航与 MCP 查询能力，最后接入 AI 辅助编辑、语义化脚本和任务规划与异常恢复。
+
+[世界模型建设路线图](docs/世界模型建设路线图.md) 按 L1 看见到 L7 学习划分认知能力，列出 12 个模块的优先级和验收条件。首批围绕指定角色的日常任务，优先验证身份、组队、启动和完成状态。
+
+[第一层 · Knowledge Model 游戏知识模型](docs/游戏知识模型.md) 介绍世界模型的五个部分，以及角色、副本、装备、社交和资源系统之间的关系。以怪物乐园为例，MapleRoutine 计划统一维护入场规则、资源消耗与奖励，让 Hermes 和其他 Agent 共用同一份知识。示例数值待按游戏版本核实。
+
+[第二层 · State Model 游戏状态模型](docs/游戏状态模型.md) 说明 Agent 如何按账号和角色记录带时间与来源的观测。未读到的余额、未核对的任务和已过期的证据都允许保持未知。
+
+[第三层 · UI Model 游戏界面模型](docs/游戏界面模型.md) 将页面和动作组织成有向图。日常助手流程展示如何验证动作结果，公会任务示例说明怎样区分已知、可识别和可执行。
+
+[第四层 · Action 行为定义](tool/daily/ui_map.json) 可查阅现有动作的来源页面、预期结果和远程开放范围。
+
+[第五层 · Goal Model 游戏目标模型](docs/游戏目标模型.md) 以「完成隐士今天的日常」说明如何按角色、游戏日和完成证据决定启动、等待或结束。
 
 [maple-world 技能](skills/maple-world/SKILL.md) 指导 Agent 根据目标选择动作。[页面与按钮表](skills/maple-world/references/world.md) 由 [界面模型](tool/daily/ui_map.json) 生成。更新定义后运行 python tool/daily/export_world.py，重新构建 APK，并同步技能目录。新增远程动作还需修改原生 WorldGate 和 Dart 工具参数白名单。
 
@@ -25,6 +70,7 @@ MCP 的 get_world_model 返回静态定义。get_game_scene 返回当前场景�
 | 目标 | 手机入口 | 使用方式 |
 | --- | --- | --- |
 | 执行日常 | 日常调度 | 设置三个 QQ 账号的角色归属、定时执行与解锁补跑，遇到需要确认的页面暂停 |
+| [手机独立试录](docs/脚本中心.md#手机独立试录) | 脚本中心 → 进入游戏测试 | 实验功能，观察首指按下位置和前后画面，仅本机预览 |
 | 录制公会流程 | 脚本中心 → 公会任务 | 逐步标记点击或直线滑动，保存后逐步确认回放，比较结果画面 |
 | 排查脚本问题 | 脚本中心 → 提示与记录 | 开启执行记录，查看操作坐标、耗时和异常，按模块复盘 |
 | 连接 Hermes | 首页 → MCP | 通过局域网 HTTPS 连接手机，支持只读观察、练习页自检和受限操作 |

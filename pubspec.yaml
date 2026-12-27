@@ -1,7 +1,7 @@
 name: maple_event_helper
 description: "枫岛活动助手"
 publish_to: 'none'
-version: 1.7.7+21
+version: 1.7.8+22
 
 environment:
   sdk: ^3.12.2

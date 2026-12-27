@@ -65,6 +65,97 @@ class _StudioState extends State<StudioPage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> trialResults() async {
+    final rows = await _channel.invokeListMethod<dynamic>('trialResults') ?? [];
+    if (!mounted) return;
+    if (rows.isEmpty) {
+      note('本次没有触点记录，请确认录制状态和日常调度服务');
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => Scaffold(
+          appBar: AppBar(
+            title: Text('本机测试 · ${rows.length} 次触摸'),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await _channel.invokeMethod('clearTrial');
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('清除'),
+              ),
+            ],
+          ),
+          body: ListView.builder(
+            itemCount: rows.length,
+            itemBuilder: (_, i) {
+              final row = rows[i] as Map;
+              Widget frame(String key, String label) {
+                final bytes = row[key] as Uint8List?;
+                if (bytes == null) return Text('$label · 缺帧或连续触摸');
+                return Column(
+                  children: [
+                    Text('$label ${row['${key}Ms']} ms'),
+                    AspectRatio(
+                      aspectRatio: row['w'] / row['h'],
+                      child: LayoutBuilder(
+                        builder: (_, box) => Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Image.memory(bytes, fit: BoxFit.fill),
+                            ),
+                            if (key == 'before')
+                              Positioned(
+                                left: box.maxWidth * row['x'] / row['w'] - 11,
+                                top: box.maxHeight * row['y'] / row['h'] - 11,
+                                child: Container(
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.redAccent,
+                                      width: 3,
+                                    ),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Colors.white54,
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: [
+                      Text(
+                        '第 ${i + 1} 次  (${row['x']}, ${row['y']})  ·  ${row['w']} × ${row['h']}',
+                      ),
+                      frame('before', '按下前'),
+                      frame('after', '按下后'),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> send(String op, {String? id, bool? value}) async {
     if (busy) return;
     busy = true;
@@ -282,6 +373,28 @@ class _StudioState extends State<StudioPage> with WidgetsBindingObserver {
                       child: const Text('前往无障碍设置'),
                     ),
                   ]),
+                panel([
+                  heading('无标记录制 · 实机测试', Icons.touch_app),
+                  hint(
+                    'Android 14+ · 进入游戏后点开始录制，临时启用触摸探索并立即委托手势。仅在游戏主界面测试，避开登录、聊天、支付等敏感页面。',
+                  ),
+                  hint('最多 90 秒或 20 次首指触摸。前后截图仅局部遮挡，在本机服务内存暂存，重录会覆盖。停止后回这里查看。'),
+                  Wrap(
+                    spacing: 10,
+                    children: [
+                      FilledButton(
+                        onPressed: service && !active
+                            ? () => send('trial')
+                            : null,
+                        child: const Text('进入游戏测试'),
+                      ),
+                      OutlinedButton(
+                        onPressed: active ? null : trialResults,
+                        child: const Text('查看前后画面'),
+                      ),
+                    ],
+                  ),
+                ]),
                 panel([
                   heading(
                     '${_labels[module]} · ${steps.length} 步示范',

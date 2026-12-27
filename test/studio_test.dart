@@ -5,6 +5,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maple_event_helper/studio.dart';
 
 void main() {
+  testWidgets('无标记试录和旧示范分离，结果缺帧时可清除', (tester) async {
+    const channel = MethodChannel('maple/star');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'trialResults') {
+        return [
+          {'x': 2542, 'y': 89, 'w': 2712, 'h': 1220},
+        ];
+      }
+      if (call.method == 'clearTrial') return null;
+      calls.add(call.arguments['op'] as String);
+      return jsonEncode({
+        'module': 'daily',
+        'service': true,
+        'steps': [],
+        'events': [],
+      });
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(const MaterialApp(home: StudioPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('进入游戏测试'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('trial'));
+    expect(calls, isNot(contains('teach')));
+    await tester.tap(find.text('查看前后画面'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('(2542, 89)'), findsOneWidget);
+    expect(find.textContaining('缺帧'), findsNWidgets(2));
+    await tester.tap(find.text('清除'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('clearTrial'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('日常与公会隔离，示范需确认，异常筛选和删除范围正确', (tester) async {
     tester.view.physicalSize = const Size(370, 920);
     tester.view.devicePixelRatio = 1;

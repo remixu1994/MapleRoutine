@@ -30,6 +30,11 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,"maple/star").setMethodCallHandler { call, result ->
             try {
                 when(call.method) {
+                    "trialResults" -> result.success(DailyService.active?.studio?.trialRows.orEmpty())
+                    "clearTrial" -> {
+                        DailyService.active?.studio?.trialRows=emptyList()
+                        result.success(null)
+                    }
                     "studio" -> {
                         val journal=ScriptJournal(this)
                         val studio=DailyService.active?.studio
@@ -46,7 +51,7 @@ class MainActivity : FlutterActivity() {
                                 journal.module=id
                                 journal.message("")
                             }
-                            "teach","play","basic"->{
+                            "teach","play","basic","trial"->{
                                 check(hasWindowFocus()){"请在手机前台启动"}
                                 checkNotNull(studio){"请先开启日常调度服务"}.start(id,op)
                             }
